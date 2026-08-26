@@ -1,0 +1,188 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.articles {
+  @include section(var(--paper));
+  @include edge-from(var(--paper-sunk));
+}
+
+.articles__inner {
+  @include section-inner;
+}
+
+// ---------------------------------------------------------------- başlık
+
+.articles__head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: clamp(1rem, 2.4vw, 2.25rem);
+  margin-bottom: clamp(3.5rem, 10vh, 7rem);
+}
+
+.articles__folio {
+  @include folio;
+}
+
+.articles__title {
+  @include display(clamp(2rem, 5.2vw, 4.25rem), 300, 1.05);
+  color: var(--ink);
+}
+
+.articles__lede {
+  @include body(clamp(0.9375rem, 1.05vw, 1.0625rem));
+  grid-column: 2;
+  margin-top: clamp(1rem, 2.4vh, 1.75rem);
+  max-width: 48ch;
+}
+
+// ----------------------------------------------------------------- liste
+
+.articles__list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3.5rem, 10vh, 7rem);
+}
+
+.article__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+  @include focus-ring;
+}
+
+// Kart yok. Ayrım hairline ve boşlukla. Sütun sırası dönüşümlü:
+// üç kez üst üste "solda görsel sağda metin" bantlaşması olmuyor.
+.article:nth-child(even) .article__link {
+  direction: rtl;
+
+  > * {
+    direction: ltr;
+  }
+}
+
+.article__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  background: var(--paper-sunk);
+
+  img {
+    width: 100%;
+    // Parallax için kadrajdan taşacak kadar yüksek.
+    height: 116%;
+    object-fit: cover;
+    will-change: transform;
+  }
+}
+
+.article__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(0.85rem, 2vh, 1.35rem);
+  will-change: transform;
+}
+
+.article__meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.article__folio {
+  @include label(0.5625rem);
+  color: var(--ink-faint);
+  letter-spacing: 0.24em;
+}
+
+.article__topic {
+  @include label(0.5625rem);
+  color: var(--gold-ink);
+  letter-spacing: 0.24em;
+  padding-left: 1rem;
+  border-left: 1px solid var(--rule);
+}
+
+.article__title {
+  @include display(clamp(1.5rem, 2.8vw, 2.5rem), 300, 1.16);
+  color: var(--ink);
+  max-width: 20ch;
+}
+
+.article__excerpt {
+  @include body(0.9375rem);
+  max-width: 44ch;
+}
+
+.article__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: clamp(0.35rem, 1.4vh, 0.85rem);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--gold-dim);
+  @include label(0.625rem);
+  color: var(--gold-ink);
+  transition: border-color 420ms $ease-out-expo, gap 420ms $ease-out-expo;
+
+  img {
+    width: 0.82rem;
+    height: 0.82rem;
+    filter: invert(38%) sepia(64%) saturate(548%) hue-rotate(9deg) brightness(92%) contrast(88%);
+  }
+}
+
+.article__link:hover .article__more,
+.article__link:focus-visible .article__more {
+  border-bottom-color: var(--gold);
+  gap: 1.1rem;
+}
+
+// ------------------------------------------------------------ kırılmalar
+
+@include below($bp-900) {
+  .article__link {
+    grid-template-columns: 1fr;
+    gap: clamp(1.5rem, 4vh, 2.25rem);
+  }
+
+  // Tek sütuna inince ters çevirmenin bir anlamı kalmıyor.
+  .article:nth-child(even) .article__link {
+    direction: ltr;
+  }
+
+  .article__title,
+  .article__excerpt {
+    max-width: none;
+  }
+}
+
+@include below($bp-600) {
+  .articles__head {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  .articles__lede {
+    grid-column: 1;
+  }
+}
+
+@include still {
+  .article,
+  .article__body,
+  .article__media img {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .article__media img {
+    height: 100%;
+  }
+}

@@ -1,0 +1,198 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.about {
+  @include section(var(--paper-sunk));
+  @include edge-from(var(--paper));
+  @include plate('/assets/img/plate-hall.jpg', 0.14, center 60%);
+}
+
+// Silinerek gelen zemin. Tema ailesi değişmiyor, yalnızca bir ton açılıyor.
+.about__ground {
+  position: absolute;
+  inset: 0;
+  background: var(--paper-raised);
+  pointer-events: none;
+  z-index: var(--z-plate);
+}
+
+.about__inner {
+  @include section-inner;
+}
+
+// ---------------------------------------------------------------- başlık
+
+.about__head {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(1rem, 2.4vw, 2.25rem);
+  margin-bottom: clamp(3.5rem, 11vh, 8rem);
+}
+
+.about__folio {
+  @include folio;
+}
+
+.about__kicker {
+  @include label(0.6875rem);
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+// ----------------------------------------------------------------- beyan
+
+.about__statement {
+  @include display(clamp(2.4rem, 7vw, 6rem), 300, 1.04);
+  color: var(--ink);
+  // Sayfanın sol kenarından belirgin biçimde içeri girer.
+  margin-left: clamp(0rem, 6vw, 7rem);
+  margin-bottom: clamp(4rem, 12vh, 9rem);
+  max-width: 16ch;
+}
+
+.about__mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.about__line {
+  display: block;
+  will-change: transform;
+}
+
+// ------------------------------------------------------- görsel ve gövde
+
+.about__spread {
+  display: grid;
+  // Eşit iki sütun değil: görsel dar, metin geniş, aralarında gerçek boşluk.
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 7vw, 6.5rem);
+  align-items: start;
+}
+
+.about__figure {
+  position: relative;
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+}
+
+.about__caption {
+  @include label(0.5625rem);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.24em;
+}
+
+.about__rule {
+  display: block;
+  width: 2.25rem;
+  height: 1px;
+  background: var(--gold);
+  flex: 0 0 auto;
+}
+
+.about__body {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 3.4vh, 2.25rem);
+  max-width: var(--measure);
+  // Metin görselin üst hizasından biraz aşağıdan başlar: asimetri kasıtlı.
+  padding-top: clamp(1rem, 5vh, 4rem);
+}
+
+.about__text {
+  @include body(clamp(0.9375rem, 1.15vw, 1.0625rem));
+}
+
+.about__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  align-self: flex-start;
+  margin-top: clamp(0.5rem, 2vh, 1.5rem);
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--gold-dim);
+  @include label(0.6875rem);
+  color: var(--gold-ink);
+  transition: border-color 420ms $ease-out-expo, gap 420ms $ease-out-expo;
+  @include focus-ring;
+
+  img {
+    width: 0.9rem;
+    height: 0.9rem;
+    filter: invert(38%) sepia(64%) saturate(548%) hue-rotate(9deg) brightness(92%) contrast(88%);
+  }
+
+  &:hover {
+    border-bottom-color: var(--gold);
+    gap: 1.15rem;
+  }
+}
+
+// ------------------------------------------------------------ kırılmalar
+
+@include below($bp-900) {
+  .about__statement {
+    margin-left: 0;
+    max-width: 14ch;
+  }
+
+  .about__spread {
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 6vh, 3.5rem);
+  }
+
+  .about__figure img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .about__body {
+    padding-top: 0;
+    max-width: none;
+  }
+}
+
+@include below($bp-600) {
+  .about__head {
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-bottom: clamp(2.5rem, 8vh, 4rem);
+  }
+
+  .about__statement {
+    max-width: 100%;
+  }
+}
+
+// ------------------------------------------------------ hareket azaltma
+
+@include still {
+  .about__ground {
+    clip-path: none !important;
+  }
+
+  .about__line {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .about__text,
+  .about__link,
+  .about__figure {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

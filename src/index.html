@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bozkurt Hukuk Bürosu | Avukat Mustafa Emirhan Bozkurt</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Bozkurt Hukuk Bürosu, Kütahya'da ceza, ticaret, iş, aile, gayrimenkul ile icra ve iflas hukuku alanlarında dava takibi ve hukuki danışmanlık hizmeti vermektedir."
+    />
+    <meta name="theme-color" content="#0b0b0c" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+
+    <!--
+      Sinematik hero'nun ilk karesi LCP adayı.
+      Masaüstünde video poster'ı, mobilde ise sahnenin kendisi olan AVIF.
+      Tarayıcı media niteliği sayesinde yalnızca birini indirir.
+    -->
+    <link
+      rel="preload"
+      as="image"
+      href="assets/video/court_desktop_poster.jpg"
+      media="(min-width: 769px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="assets/img/hero-mobile.avif"
+      type="image/avif"
+      media="(max-width: 768px)"
+      fetchpriority="high"
+    />
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

@@ -1,0 +1,121 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.foot {
+  position: relative;
+  isolation: isolate;
+  background: var(--paper-deep);
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(4rem, 12vh, 8rem) clamp(2.5rem, 6vh, 4rem);
+  overflow: hidden;
+  @include plate('/assets/img/plate-desk.jpg', 0.11, center 70%);
+}
+
+.foot__inner {
+  @include section-inner;
+}
+
+// -------------------------------------------------------------- kimlik
+
+.foot__identity {
+  margin-bottom: clamp(3rem, 9vh, 5.5rem);
+}
+
+.foot__firm {
+  @include label(clamp(0.75rem, 1.1vw, 0.875rem));
+  color: var(--ink);
+  letter-spacing: 0.3em;
+  margin-bottom: 0.9rem;
+}
+
+.foot__attorney {
+  @include display(clamp(1.35rem, 2.4vw, 2rem), 300, 1.2);
+  color: var(--gold-ink);
+}
+
+// ------------------------------------------------------------- sütunlar
+
+.foot__columns {
+  display: grid;
+  // Eşit üçlü değil: iki sütun ve geniş bir boşluk.
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  padding-bottom: clamp(3rem, 8vh, 5rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.foot__col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.foot__label {
+  @include label(0.5625rem);
+  color: var(--ink-faint);
+  letter-spacing: 0.32em;
+  margin-bottom: 0.6rem;
+  font-weight: 500;
+}
+
+.foot__address {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-style: normal;
+  @include body(0.875rem);
+  line-height: 1.65;
+}
+
+.foot__link {
+  @include body(0.875rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid transparent;
+  transition: color 380ms $ease-out-expo, border-color 380ms $ease-out-expo;
+  @include focus-ring;
+
+  &:hover {
+    color: var(--ink);
+    border-bottom-color: var(--rule-strong);
+  }
+}
+
+// ------------------------------------------------------------------ dip
+
+.foot__base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+  padding-top: clamp(1.75rem, 4vh, 2.5rem);
+}
+
+.foot__legal,
+.foot__note {
+  @include body(0.75rem);
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+.foot__note {
+  max-width: 46ch;
+}
+
+// ------------------------------------------------------------ kırılmalar
+
+@include below($bp-700) {
+  .foot__columns {
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 6vh, 3rem);
+  }
+
+  .foot__base {
+    flex-direction: column;
+  }
+}

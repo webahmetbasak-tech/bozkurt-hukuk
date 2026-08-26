@@ -1,0 +1,32 @@
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__identity">
+      <p class="foot__firm">BOZKURT HUKUK BÜROSU</p>
+      <p class="foot__attorney">Avukat Mustafa Emirhan Bozkurt</p>
+    </div>
+
+    <div class="foot__columns">
+      <div class="foot__col">
+        <h2 class="foot__label">ADRES</h2>
+        <address class="foot__address">
+          @for (line of addressLines; track line) {
+            <span>{{ line }}</span>
+          }
+        </address>
+      </div>
+
+      <div class="foot__col">
+        <h2 class="foot__label">İLETİŞİM</h2>
+        <a class="foot__link" [href]="phoneHref">{{ phoneDisplay }}</a>
+        <a class="foot__link" [href]="'mailto:' + email">{{ email }}</a>
+      </div>
+    </div>
+
+    <div class="foot__base">
+      <p class="foot__legal">&copy; {{ year }} Bozkurt Hukuk Bürosu. Tüm hakları saklıdır.</p>
+      <p class="foot__note">
+        Bu sitedeki içerik genel bilgilendirme amaçlıdır ve hukuki tavsiye niteliği taşımaz.
+      </p>
+    </div>
+  </div>
+</footer>

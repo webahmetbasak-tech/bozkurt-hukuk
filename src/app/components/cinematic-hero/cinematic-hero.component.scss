@@ -1,0 +1,540 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+  display: block;
+  position: relative;
+  background: var(--stage);
+}
+
+.hero-scroll-container {
+  position: relative;
+  height: 350vh;
+}
+
+.hero-sticky-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  // 100vh telefonda adres çubuğu yüzünden zıplar. dvh varsa o kullanılır.
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--stage);
+}
+
+// ------------------------------------------------------------------ kadraj
+
+.hero__poster,
+.hero__video,
+.hero__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-stage);
+}
+
+.hero__poster {
+  object-fit: cover;
+  // Gerçek bir kare boyandığında kalkar, metadata geldiğinde değil.
+  transition: opacity 420ms $ease-out-expo;
+
+  &.is-gone {
+    opacity: 0;
+  }
+}
+
+.hero__video {
+  object-fit: cover;
+  // Poster hâlâ üstteyken video görünmez; ilk kare boyanınca açılır.
+  opacity: 0;
+  transition: opacity 420ms $ease-out-expo;
+
+  &.is-live {
+    opacity: 1;
+  }
+}
+
+// Mobil sahne. Video yok; sinematik his bu görselin dönüşümünden geliyor.
+.hero__image {
+  display: block;
+  // Yaklaşma kadrajın üst yarısına, kürsüye ve büste doğru olsun.
+  transform-origin: 50% 38%;
+  will-change: transform;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// Altın parlama. Rölyefin ve kazınmış yazıların üzerinden geçen ışık.
+// Sadece transform ile sürülüyor; background-position animasyonu repaint ister.
+.hero__sheen {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 62%;
+  z-index: var(--z-grade);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  mix-blend-mode: soft-light;
+  // Zirve bandı eskiden 42-62% arası dardı (20 puan), 62%'lik bir bant için
+  // bu dar bant sert bir flaş gibi görünüyordu. Şimdi geniş ve simetrik:
+  // yükseliş de iniş de aynı yumuşaklıkta, tepe alfa da hafif düşürüldü.
+  background: linear-gradient(
+    104deg,
+    rgba(255, 233, 176, 0) 0%,
+    rgba(255, 236, 189, 0.26) 46%,
+    rgba(255, 245, 214, 0.5) 52%,
+    rgba(255, 236, 189, 0.26) 58%,
+    rgba(255, 233, 176, 0) 100%
+  );
+}
+
+// -------------------------------------------------------- derecelendirme
+
+.hero__grade {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-grade);
+  pointer-events: none;
+  // Salonu karartmak için değil, altına doğru ağırlık vermek için.
+  // Üst üçte iki neredeyse dokunulmadan kalır.
+  // Alt durak 0.78'den 0.46'ya indirildi: iki karartma katmanı üst üste binince
+  // sayfanın en altı boydan boya neredeyse siyah oluyordu ve light temanın
+  // ortasında koyu bir kuşak bırakıyordu.
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 7, 8, 0.28) 0%,
+    rgba(7, 7, 8, 0.04) 32%,
+    rgba(7, 7, 8, 0.22) 72%,
+    rgba(7, 7, 8, 0.3) 100%
+  );
+  opacity: 0.45;
+}
+
+.hero__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-grade);
+  pointer-events: none;
+  // Renk derecelendirmesi. Tam kadraj karartma değil: merkez tamamen açık.
+  // Alt kenardaki değerler düşürüldü: vinyet, grade ve scrim aynı yerde üst üste
+  // binip dibi neredeyse siyaha çekiyordu, yükselti de o karanlıktan tırmanmak
+  // zorunda kalıyordu. Kenar derecelendirmesi duruyor, sadece daha az yüklü.
+  background: radial-gradient(
+    118% 92% at 50% 46%,
+    rgba(7, 7, 8, 0) 42%,
+    rgba(7, 7, 8, 0.24) 78%,
+    rgba(7, 7, 8, 0.44) 100%
+  );
+}
+
+// Görüntü sıcak ve aydınlık bir salon: beyaz serif ahşabın üzerinde kendi başına
+// yeterince okunmuyor. Bu katman sahnenin tamamını kaplar, böylece hiçbir yerde
+// kutu kenarı görünmez, ama ağırlığı yazının bulunduğu sol alt köşededir.
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-grade);
+  pointer-events: none;
+  opacity: 0;
+  background:
+    // Çekirdek metnin arkasına çapalı, kadrajın dibine değil.
+    //
+    // Kapanış metni yukarı alınınca radial onun altında kaldı ve yazı korumasız
+    // bırakıldı. Merkez yazının bandına taşındı: koruma yalnızca gerektiği yerde,
+    // sağ taraf ve dip açık kalmaya devam ediyor.
+    radial-gradient(
+      82% 62% at 6% 74%,
+      rgba(7, 7, 8, 0.92) 0%,
+      rgba(7, 7, 8, 0.78) 30%,
+      rgba(7, 7, 8, 0.46) 56%,
+      rgba(7, 7, 8, 0.14) 78%,
+      rgba(7, 7, 8, 0) 92%
+    ),
+    // Yazının okunurluğunu taşıyan asıl katman yukarıdaki radial. Bu linear
+    // yalnızca bandı boydan boya karartıyordu; dibe doğru iyice geri çekiliyor
+    // ki devir teslim yükseltisi karanlıkla boğuşmasın.
+    linear-gradient(
+      to top,
+      rgba(7, 7, 8, 0.2) 0%,
+      rgba(7, 7, 8, 0.4) 16%,
+      rgba(7, 7, 8, 0.14) 40%,
+      rgba(7, 7, 8, 0) 62%
+    );
+}
+
+// Devir teslim yükseltisi. Sahnenin son diliminde beliriyor ve alt kenarı
+// sayfa zeminine bağlıyor. En yoğun kısmı en alt ~80px'te kalır; kapanış metni
+// alttan ~99px yukarıda durduğu için yazının kontrastına dokunmuyor.
+.hero__riser {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  // Uzun. Geçişin yumuşaklığı mesafeden geliyor, kısa bir bantta yapılamıyor.
+  height: 46vh;
+  z-index: var(--z-grade);
+  pointer-events: none;
+  opacity: 0;
+  // Duraklar piksel cinsinden, çünkü kapanış metninin dipten uzaklığı da öyle:
+  // yüzde kullanmak farklı ekran yüksekliklerinde metni yıkama riski taşıyor.
+  //
+  // Ara tonlar sıcak. Nötr griden geçmek salonu terk edip boş bir alana çıkmak
+  // gibi duruyordu; sıcak bir sisten geçmek pencerelerden gelen ışığın sayfaya
+  // taşması gibi okunuyor, yani hikaye kesilmiyor.
+  background: linear-gradient(
+    to top,
+    var(--paper) 0,
+    rgba(249, 247, 244, 0.94) 88px,
+    rgba(246, 242, 235, 0.6) 132px,
+    // 170-260px kapanış metninin bandı: yükselti burada inceliyor, aksi halde
+    // beyaz serifin arkasını aydınlatıp yazıyı okunmaz hale getiriyor.
+    rgba(242, 235, 223, 0.3) 176px,
+    rgba(233, 221, 201, 0.15) 232px,
+    rgba(219, 200, 172, 0.08) 310px,
+    rgba(205, 183, 150, 0.035) 400px,
+    rgba(198, 174, 140, 0) 100%
+  );
+}
+
+// ------------------------------------------------------------- tipografi
+
+.hero__frame {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-copy);
+  display: grid;
+  // Metin ortalanmaz. Kadrajın alt sol üçte birine çapalanır.
+  align-content: end;
+  justify-items: start;
+  padding: var(--content-x);
+  // Kapanış metni yukarı alındı.
+  //
+  // Eskiden CTA sahnenin dibinden yalnızca 99px yukarıdaydı ve devir teslim
+  // yükseltisinin koyudan açığa çıkması için o kadarcık yer kalıyordu; sonuç
+  // dik ve göz yoran bir sıçramaydı. Metin yukarı çekilince rampaya iki katından
+  // fazla mesafe kalıyor ve geçiş yumuşuyor.
+  padding-bottom: clamp(7rem, 22vh, 15rem);
+  pointer-events: none;
+}
+
+.hero__opening,
+.hero__closing {
+  grid-area: 1 / 1;
+  // `ch` burada kullanılamaz: birim elemanın KENDİ font boyutundan hesaplanır
+  // (16px sans), içindeki 100px'lik serif başlıktan değil. Sonuç, başlığı
+  // maskenin overflow'una kaptıran ~390px'lik bir kutu oluyordu.
+  max-width: min(94vw, 46rem);
+  pointer-events: auto;
+}
+
+.hero__firm {
+  @include display(clamp(2.25rem, 5.9vw, 5.25rem), 300, 1);
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  color: var(--stage-ink);
+}
+
+// Satırların altından süzülerek çıkabilmesi için her satır kendi maskesinde.
+.hero__mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.hero__line {
+  display: block;
+  will-change: transform;
+  // İlk boyamada gizli.
+  //
+  // Zaman çizgisindeki tween bir stagger taşıyor ve GSAP başlangıç değerlerini
+  // yalnızca ilk hedefe anında uyguluyordu: sayfa açıldığında "Bozkurt" gizli,
+  // "Hukuk Bürosu" ise kadrajın ortasında asılı kalıyordu.
+  //
+  // Yalnızca opaklık veriliyor, transform değil: transform'u da buradan vermek
+  // GSAP'in yPercent'i ile çakışıyor ve satırlar maskenin içinde kilitli kalıyor.
+  // Görünürlüğü opaklık zaten tek başına kesiyor.
+  opacity: 0;
+}
+
+.hero__tagline {
+  @include label(clamp(0.6875rem, 1.05vw, 0.8125rem));
+  margin-top: clamp(1rem, 2.4vh, 1.75rem);
+  color: var(--gold);
+  letter-spacing: 0.34em;
+}
+
+// Faz 3
+
+.hero__closing {
+  // Faz 1 ile aynı hücreyi paylaşır. Opaklık burada toplanır.
+  opacity: 0;
+}
+
+.hero__role {
+  @include label(0.6875rem);
+  color: var(--gold);
+  letter-spacing: 0.38em;
+  margin-bottom: clamp(0.85rem, 1.8vh, 1.3rem);
+}
+
+.hero__attorney {
+  // Doğal büyük-küçük harf. Türkçe İ sorununu tamamen atlar ve
+  // kapanış jeneriği olarak bağırmaktan daha ağırbaşlı durur.
+  @include display(clamp(1.75rem, 4.1vw, 3.6rem), 300, 1.12);
+  color: var(--stage-ink);
+  letter-spacing: 0.02em;
+  // Ad tek satırda kalsın; üç satıra bölünmesi kapanışın ağırlığını kırıyor.
+  white-space: nowrap;
+}
+
+// Signature move: kenar çizgisi burada doğar.
+.hero__spine {
+  display: block;
+  width: 1px;
+  height: clamp(2.5rem, 7vh, 5rem);
+  margin: clamp(1.5rem, 3.4vh, 2.5rem) 0 clamp(1.25rem, 2.6vh, 2rem);
+  background: linear-gradient(to bottom, var(--gold), rgba(212, 175, 55, 0.42));
+  transform: scaleY(0);
+  transform-origin: top center;
+}
+
+.hero__cta {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  opacity: 0;
+  // Görünmezken tıklanabilir olmasın. GSAP faz 3'te set() ile açar.
+  pointer-events: none;
+  @include focus-ring;
+
+  &-label {
+    @include label(0.6875rem);
+    color: var(--stage-ink);
+  }
+
+  &-rule {
+    display: block;
+    height: 1px;
+    width: 100%;
+    background: rgba(212, 175, 55, 0.42);
+    transform-origin: left center;
+    transition: background-color 420ms $ease-out-expo, transform 620ms $ease-out-expo;
+  }
+
+  &:hover &-rule,
+  &:focus-visible &-rule {
+    background: var(--gold);
+    transform: scaleX(1.06);
+  }
+}
+
+// ------------------------------------------------------------ kırılmalar
+
+@include below($bp-1000) {
+  .hero__frame {
+    padding-bottom: clamp(3rem, 9vh, 6rem);
+  }
+}
+
+@include below($bp-768) {
+  // Telefonda kaydırma derinliği kısalıyor.
+  //
+  // Masaüstünde 350vh, yani 250vh sticky yol var. Telefonda bu kadar kaydırma
+  // yorucu. 250vh (150vh yol) üç anlatı fazına yetiyor ama belirgin biçimde
+  // daha kısa. Riser, nav tetikleyicisi ve bölüm geçişleri göreli tanımlı
+  // olduğu için kendiliğinden uyum sağlıyor.
+  .hero-scroll-container {
+    height: 250vh;
+  }
+
+  // Dikey kadrajda yazı neredeyse tüm genişliği kaplıyor, dolayısıyla köşeye
+  // çapalanmış radial yetmiyor: doğru biçim alttan yükselen düz bir geçiş.
+  // Videonun kendi masa tabelasındaki yazı da böylece metnin altında kalıyor.
+  // Dikey kadrajda yazı neredeyse tüm genişliği kaplıyor, dolayısıyla korumayı
+  // linear yapıyor. En dip yine geri çekiliyor: orası yükseltinin alanı.
+  // Görselin kendi isimliği ("| Avukat | Mustafa Emirhan Bozkurt") tam olarak
+  // kapanış metninin bandına düşüyor ve isim ekranda iki kez görünüyordu.
+  // Scrim bu yüzden 16-40% aralığında neredeyse opak: orada isimlik koyu bir
+  // dokuya iniyor. En dip yine geri çekiliyor, orası yükseltinin alanı.
+  .hero__scrim {
+    // 18-42% aralığındaki alfa hesapla seçildi. İsimliğin altını ~200, çevre
+    // ahşabı ~55 luma; aradaki farkın algılanmaz olması (10 seviyenin altı)
+    // için alfa 0.96 gerekiyor. 0.90'da fark 13 seviye kalıyordu ve yazı hâlâ
+    // okunuyordu.
+    background: linear-gradient(
+      to top,
+      rgba(7, 7, 8, 0.58) 0%,
+      rgba(7, 7, 8, 0.96) 18%,
+      rgba(7, 7, 8, 0.96) 42%,
+      rgba(7, 7, 8, 0.6) 54%,
+      rgba(7, 7, 8, 0.2) 66%,
+      rgba(7, 7, 8, 0) 78%
+    );
+
+    color:red;
+  }
+
+  // İsimlik bastırma bandı (0-42%) ile yükseltinin metin-koruma bandı
+  // (eskiden 88-232px) aynı yere düşüyor: yükselti oradan hızla incelirken
+  // altından neredeyse opak siyah scrim çıkıyordu, yani kağıttan siyaha
+  // dar bir bantta sert bir uçurum oluşuyordu. Uç noktalar (0px: tam opak
+  // kağıt, 232px: metin arkası ince) aynı kaldı, ama aradaki düşüş tek bir
+  // dar segmentte değil eğri boyunca daha eşit dağıtıldı. Kuyruk da uzatıldı:
+  // eskiden 46vh'de tamamen bitiyordu ama scrim kendi sönümünü 78%'e kadar
+  // sürdürüyordu, yani yükselti çekildikten sonra hâlâ koyu bir scrim çıplak
+  // kalıyordu. Şimdi ikisi aynı banda doğru birlikte sönüyor.
+  .hero__riser {
+    height: 64vh;
+    background: linear-gradient(
+      to top,
+      var(--paper) 0,
+      rgba(249, 247, 244, 0.97) 60px,
+      rgba(247, 244, 239, 0.82) 110px,
+      rgba(244, 239, 230, 0.58) 160px,
+      rgba(239, 231, 216, 0.34) 210px,
+      rgba(233, 221, 201, 0.18) 232px,
+      rgba(222, 206, 181, 0.09) 45%,
+      rgba(210, 190, 158, 0.04) 72%,
+      rgba(198, 174, 140, 0) 100%
+    );
+  }
+
+  .hero__frame {
+    // Dikey kadrajda da yükseltinin rampasına yer bırakılıyor.
+    padding-bottom: clamp(7rem, 22vh, 12rem);
+  }
+
+  .hero__opening,
+  .hero__closing {
+    max-width: 100%;
+  }
+
+  // Görselin kendi isimliği ("Avukat Mustafa Emirhan Bozkurt") zaten sahnede
+  // yazılı; bu blok mobilde aynı adı ikinci kez basıyordu.
+  .hero__attorney-block {
+    display: none;
+  }
+
+  .hero__firm {
+    letter-spacing: 0.03em;
+  }
+
+  .hero__tagline {
+    letter-spacing: 0.26em;
+  }
+
+  .hero__role {
+    letter-spacing: 0.32em;
+  }
+}
+
+@include below($bp-700) {
+  // Dar ekranda ad tek satıra sığmıyor; sarmasına izin veriyoruz.
+  .hero__attorney {
+    white-space: normal;
+  }
+}
+
+@include below($bp-600) {
+  .hero__spine {
+    height: 2.25rem;
+    margin: 1.25rem 0 1rem;
+  }
+}
+
+// ------------------------------------------------------ hareket azaltma
+// Scrub tamamen kapalı. Video hiç yüklenmez, poster kalır ve
+// her iki metin bloğu da okunur halde, yan yana değil alt alta gösterilir.
+
+:host(.is-still) {
+  .hero-scroll-container {
+    height: auto;
+  }
+
+  .hero-sticky-stage {
+    position: relative;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .hero__video {
+    display: none;
+  }
+
+  .hero__poster {
+    opacity: 1;
+  }
+
+  // Hareketsiz halde sahne tek bir durağan kare. Görsel ölçeklenmiyor,
+  // parlama hiç görünmüyor.
+  .hero__image {
+    transform: none !important;
+  }
+
+  .hero__sheen {
+    display: none;
+  }
+
+  .hero__frame {
+    align-content: end;
+    gap: clamp(1.5rem, 4vh, 2.5rem);
+  }
+
+  .hero__opening,
+  .hero__closing {
+    grid-area: auto;
+    opacity: 1;
+  }
+
+  .hero__attorney-block {
+    opacity: 1;
+  }
+
+  .hero__cta {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  // Hareketsiz halde zaman çizgisi çalışmıyor, yani satırları açan tween de yok.
+  .hero__line {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero__spine {
+    transform: scaleY(1);
+  }
+
+  .hero__grade {
+    opacity: 0.62;
+  }
+
+  // Hareketsiz halde her iki metin bloğu da aynı anda ekranda ve alt alta
+  // diziliyor, yani yazı yukarı çıkıyor. Köşeye çapalanmış radial oraya
+  // yetişmediği için burada da alttan yükselen düz geçiş kullanılıyor.
+  // Hareketsiz halde zaman çizgisi hiç çalışmıyor, yani yükseltiyi açan tween
+  // de yok. CSS'ten açılmazsa sert kesme burada geri geliyordu.
+  .hero__riser {
+    opacity: 1;
+  }
+
+  .hero__scrim {
+    opacity: 1;
+    background: linear-gradient(
+      to top,
+      rgba(7, 7, 8, 0.92) 0%,
+      rgba(7, 7, 8, 0.84) 30%,
+      rgba(7, 7, 8, 0.66) 52%,
+      rgba(7, 7, 8, 0.3) 72%,
+      rgba(7, 7, 8, 0.06) 88%
+    );
+  }
+}

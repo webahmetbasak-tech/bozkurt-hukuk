@@ -1,0 +1,26 @@
+<section class="areas" id="cozumler" #stage>
+  <div class="areas__inner">
+    <header class="areas__head">
+      <!-- Folyo kenarda durur, başlık yanında. Aralarında hiçbir tire yok. -->
+      <span class="areas__folio" aria-hidden="true">01</span>
+      <h2 class="areas__title">Hukuki Çözümler</h2>
+      <p class="areas__lede">
+        Altı temel alanda dava takibi ve hukuki danışmanlık. Her dosya kendi belgeleri ve kendi
+        koşulları içinde değerlendirilir.
+      </p>
+    </header>
+
+    <div class="areas__track" #track>
+      @for (area of areas; track area.folio) {
+        <article class="area">
+          <span class="area__icon" aria-hidden="true">
+            <img [src]="'assets/icons/' + area.icon + '.svg'" alt="" width="34" height="34" />
+          </span>
+          <span class="area__folio" aria-hidden="true">{{ area.folio }}</span>
+          <h3 class="area__name">{{ area.title }}</h3>
+          <p class="area__scope">{{ area.scope }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>

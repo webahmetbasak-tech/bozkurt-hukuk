@@ -1,0 +1,37 @@
+<header class="nav">
+  <a class="nav__mark" href="#top" (click)="goTop($event)">
+    <span class="nav__mark-name">BOZKURT</span>
+    <span class="nav__mark-sub">Hukuk Bürosu</span>
+  </a>
+
+  <nav class="nav__links" aria-label="Ana gezinme">
+    @for (section of sections; track section.id) {
+      <a class="nav__link" [href]="'#' + section.id" (click)="goTo($event, section.id)">
+        {{ section.label }}
+      </a>
+    }
+  </nav>
+</header>
+
+<!--
+  Signature move. Hero'nun kapanışında doğan altın çizginin sayfadaki devamı:
+  kenar boşluğuna yerleşir, okuyucuyla ilerler, bulunulan bölümü işaretler ve
+  Danışmanlık bölümünde CTA'nın altında sonlanır. Dekoratif bir hairline değil,
+  gerçek bir gezinme aracı olduğu için burada.
+-->
+<aside class="spine" aria-label="Bölüm gezinmesi">
+  <span class="spine__rule" aria-hidden="true"></span>
+
+  @for (section of sections; track section.id) {
+    <a
+      class="spine__mark"
+      [attr.data-spine]="section.id"
+      [href]="'#' + section.id"
+      (click)="goTo($event, section.id)"
+    >
+      <span class="spine__tick" aria-hidden="true"></span>
+      <span class="spine__folio">{{ section.folio }}</span>
+      <span class="visually-hidden">{{ section.label }}</span>
+    </a>
+  }
+</aside>

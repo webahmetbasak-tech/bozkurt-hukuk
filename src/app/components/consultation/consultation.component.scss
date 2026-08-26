@@ -1,0 +1,304 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.consult {
+  @include section(var(--paper-raised));
+  @include edge-from(var(--paper-deep));
+  padding-block: 0 0;
+}
+
+// Pin'in tuttuğu blok.
+.consult__hold {
+  position: relative;
+  z-index: var(--z-copy);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  padding-block: var(--section-y);
+}
+
+.consult__inner {
+  @include section-inner;
+  width: 100%;
+}
+
+.consult__head {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(1rem, 2.4vw, 2.25rem);
+  margin-bottom: clamp(3rem, 9vh, 6rem);
+}
+
+.consult__folio {
+  @include folio;
+}
+
+.consult__kicker {
+  @include label(0.6875rem);
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.consult__statement {
+  @include display(clamp(2.1rem, 5.6vw, 4.75rem), 300, 1.1);
+  color: var(--ink);
+  max-width: 20ch;
+}
+
+// Kenar çizgisinin sonlandığı yer. CTA'ya değecek kadar yakın durur.
+.consult__spine {
+  display: block;
+  width: 1px;
+  height: clamp(2.5rem, 7vh, 4.5rem);
+  margin: clamp(2.5rem, 6vh, 4rem) 0 clamp(0.75rem, 1.6vh, 1.15rem);
+  background: linear-gradient(to bottom, var(--gold), var(--gold-dim));
+}
+
+.consult__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: clamp(2rem, 6vw, 5.5rem);
+}
+
+// -------------------------------------------------------------- ana CTA
+
+.consult__cta {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  // Manyetik hareket burada uygulanıyor; will-change yalnızca hareket edende.
+  will-change: transform;
+  @include focus-ring;
+
+  &-label {
+    @include label(0.625rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--gold-ink);
+    letter-spacing: 0.3em;
+
+    img {
+      width: 0.85rem;
+      height: 0.85rem;
+      filter: invert(38%) sepia(64%) saturate(548%) hue-rotate(9deg) brightness(92%) contrast(88%);
+    }
+  }
+
+  &-value {
+    @include display(clamp(1.5rem, 3.4vw, 2.75rem), 300, 1.15);
+    color: var(--ink);
+    // Cormorant varsayılan olarak eski-stil rakam kullanıyor; telefon numarası
+    // bu yüzden zıplayarak diziliyordu. Bir numara okunacak veri, bu yüzden
+    // hizalı ve eşit genişlikte rakam istiyoruz.
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: 'lnum' 1, 'tnum' 1;
+    white-space: nowrap;
+  }
+
+  &-rule {
+    display: block;
+    height: 1px;
+    width: 100%;
+    background: var(--gold-dim);
+    transform-origin: left center;
+    transition: background-color 420ms $ease-out-expo, transform 620ms $ease-out-expo;
+  }
+
+  &:hover &-rule,
+  &:focus-visible &-rule {
+    background: var(--gold);
+    transform: scaleX(1.05);
+  }
+}
+
+// ------------------------------------------------------------ ikincil yol
+
+.consult__alt {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-bottom: 0.35rem;
+  @include focus-ring;
+
+  &-label {
+    @include label(0.5625rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.3em;
+
+    img {
+      width: 0.75rem;
+      height: 0.75rem;
+      opacity: 0.6;
+    }
+  }
+
+  &-value {
+    @include body(clamp(0.875rem, 1.1vw, 1rem));
+    line-height: 1.4;
+    // Uzun e-posta adresi dar ekranda taşmasın.
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid transparent;
+    transition: color 380ms $ease-out-expo, border-color 380ms $ease-out-expo;
+  }
+
+  &:hover &-value,
+  &:focus-visible &-value {
+    color: var(--ink);
+    border-bottom-color: var(--rule-strong);
+  }
+}
+
+// ---------------------------------------------------------------- harita
+
+.consult__map {
+  position: relative;
+  z-index: var(--z-copy);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+  align-items: stretch;
+  border-top: 1px solid var(--rule);
+}
+
+.consult__map-frame {
+  position: relative;
+  min-height: clamp(24rem, 56vh, 34rem);
+  background: var(--paper-sunk);
+
+  iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    // Harita sayfanın geri kalanından daha doygun geliyor. Hafifçe geri
+    // çekmek onu sayfanın paletine oturtuyor, okunurluğu bozmadan.
+    filter: saturate(0.82) contrast(0.96);
+  }
+}
+
+.consult__map-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(0.9rem, 2vh, 1.4rem);
+  padding: clamp(2rem, 5vw, 3.5rem);
+  background: var(--paper-sunk);
+  border-left: 1px solid var(--rule);
+  transition: background-color 460ms $ease-out-expo;
+  @include focus-ring;
+
+  &:hover {
+    background: var(--paper-deep);
+  }
+}
+
+.consult__map-pin {
+  width: 1.5rem;
+  height: 1.5rem;
+  filter: invert(38%) sepia(64%) saturate(548%) hue-rotate(9deg) brightness(92%) contrast(88%);
+}
+
+.consult__map-label {
+  @include label(0.5625rem);
+  color: var(--ink-faint);
+  letter-spacing: 0.32em;
+}
+
+.consult__map-address {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-style: normal;
+  @include body(0.9375rem);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.consult__map-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--gold-dim);
+  @include label(0.625rem);
+  color: var(--gold-ink);
+  transition: border-color 420ms $ease-out-expo, gap 420ms $ease-out-expo;
+
+  img {
+    width: 0.82rem;
+    height: 0.82rem;
+    filter: invert(38%) sepia(64%) saturate(548%) hue-rotate(9deg) brightness(92%) contrast(88%);
+  }
+}
+
+.consult__map-card:hover .consult__map-more {
+  border-bottom-color: var(--gold);
+  gap: 1.1rem;
+}
+
+// ------------------------------------------------------------ kırılmalar
+
+@include below($bp-900) {
+  .consult__map {
+    grid-template-columns: 1fr;
+  }
+
+  .consult__map-card {
+    border-left: none;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+@include below($bp-768) {
+  .consult__hold {
+    // Telefonda pin kurulmuyor; blok normal akışta kalır.
+    min-height: 0;
+  }
+
+  .consult__actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(2rem, 6vh, 3rem);
+  }
+
+  .consult__cta-value {
+    white-space: normal;
+  }
+
+  .consult__map-frame {
+    min-height: 20rem;
+  }
+}
+
+@include below($bp-600) {
+  .consult__head {
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .consult__statement {
+    max-width: 100%;
+  }
+}
+
+@include still {
+  .consult__hold {
+    min-height: 0;
+  }
+
+  .consult__cta {
+    transform: none !important;
+  }
+}

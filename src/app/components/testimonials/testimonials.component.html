@@ -1,0 +1,39 @@
+<section class="quotes" id="yorumlar">
+  <div class="quotes__inner">
+    <header class="quotes__head">
+      <span class="quotes__folio" aria-hidden="true">04</span>
+      <h2 class="quotes__title">Yorumlar</h2>
+    </header>
+
+    <!--
+      YER TUTUCU: aşağıdaki üç yorum gerçek değildir ve bu haliyle yayına
+      alınmamalıdır. Gerçek müvekkil yorumları geldiğinde bu diziyi
+      testimonials.component.ts içinden değiştirin.
+    -->
+    <ul class="quotes__list">
+      @for (item of testimonials; track item.folio) {
+        <li class="quote" data-quote>
+          <img
+            class="quote__glyph"
+            src="assets/icons/quotes.svg"
+            alt=""
+            width="30"
+            height="30"
+            aria-hidden="true"
+          />
+          <blockquote class="quote__body">{{ item.body }}</blockquote>
+          <figcaption class="quote__by">
+            <span class="quote__rule" aria-hidden="true"></span>
+            <span class="quote__name">{{ item.name }}</span>
+            <span class="quote__matter">{{ item.matter }}</span>
+          </figcaption>
+        </li>
+      }
+    </ul>
+
+    <a class="quotes__source" [href]="reviewsUrl" target="_blank" rel="noopener noreferrer">
+      <span>Google üzerindeki yorumları görüntüleyin</span>
+      <img src="assets/icons/arrow-up-right.svg" alt="" width="16" height="16" aria-hidden="true" />
+    </a>
+  </div>
+</section>

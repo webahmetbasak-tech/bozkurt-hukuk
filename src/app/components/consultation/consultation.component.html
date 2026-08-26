@@ -1,0 +1,87 @@
+<section class="consult" id="danismanlik">
+  <!--
+    Pin bu bloğu tutar, bölümün tamamını değil. Harita aşağıda serbest akar;
+    bütün bölüm pinlenseydi pin süresince ekrana hiç gelemezdi.
+  -->
+  <div class="consult__hold" #hold>
+    <div class="consult__inner">
+      <header class="consult__head">
+        <span class="consult__folio" aria-hidden="true">05</span>
+        <h2 class="consult__kicker">Danışmanlık</h2>
+      </header>
+
+      <p class="consult__statement">Hukuki sürecinizi birlikte değerlendirelim.</p>
+
+      <!--
+        Kenar çizgisi burada sonlanır. Hero'da doğdu, sayfayı kat etti,
+        dönüşüm noktasında CTA'ya bağlanıp bitiyor.
+      -->
+      <span class="consult__spine" aria-hidden="true"></span>
+
+      <div class="consult__actions">
+        <a class="consult__cta" [href]="phoneHref" #magnet>
+          <span class="consult__cta-label">
+            <img src="assets/icons/phone.svg" alt="" width="14" height="14" aria-hidden="true" />
+            İLETİŞİM / DANIŞMANLIK
+          </span>
+          <span class="consult__cta-value">{{ phoneDisplay }}</span>
+          <span class="consult__cta-rule" aria-hidden="true"></span>
+        </a>
+
+        <a class="consult__alt" [href]="'mailto:' + email">
+          <span class="consult__alt-label">
+            <img
+              src="assets/icons/envelope-simple.svg"
+              alt=""
+              width="12"
+              height="12"
+              aria-hidden="true"
+            />
+            E-POSTA
+          </span>
+          <span class="consult__alt-value">{{ email }}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Konum. Haritanın kendisi bölümün kapanışı: adres yazıyla değil yerle anlatılıyor. -->
+  <div class="consult__map">
+    <div class="consult__map-frame">
+      <iframe
+        [src]="mapEmbed"
+        title="Bozkurt Hukuk Bürosu konumu, Kütahya"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen
+      ></iframe>
+    </div>
+
+    <a class="consult__map-card" [href]="mapLink" target="_blank" rel="noopener noreferrer">
+      <img
+        class="consult__map-pin"
+        src="assets/icons/map-pin.svg"
+        alt=""
+        width="22"
+        height="22"
+        aria-hidden="true"
+      />
+      <span class="consult__map-label">KONUM</span>
+      <address class="consult__map-address">
+        @for (line of addressLines; track line) {
+          <span>{{ line }}</span>
+        }
+      </address>
+      <span class="consult__map-more">
+        <span>Haritada aç</span>
+        <img
+          src="assets/icons/arrow-up-right.svg"
+          alt=""
+          width="14"
+          height="14"
+          aria-hidden="true"
+        />
+      </span>
+    </a>
+  </div>
+</section>

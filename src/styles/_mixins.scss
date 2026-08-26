@@ -1,0 +1,122 @@
+@use 'tokens' as *;
+
+@mixin below($bp) {
+  @media (max-width: $bp) {
+    @content;
+  }
+}
+
+@mixin above($bp) {
+  @media (min-width: $bp + 1px) {
+    @content;
+  }
+}
+
+// Hareket, tercih edildiğinde tamamen kapanır. MOTION_INTENSITY 9 olduğu için bu zorunlu.
+@mixin motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+@mixin still {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// Küçük, geniş aralıklı sans etiket. Navigasyon, folyo, meta ve CTA bunu kullanır.
+@mixin label($size: 0.6875rem) {
+  font-family: var(--font-sans);
+  font-size: $size;
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+// Display serif. Ağırlık düşük, aralık ölçülü.
+@mixin display($size, $weight: 300, $leading: 1.06) {
+  font-family: var(--font-display);
+  font-size: $size;
+  font-weight: $weight;
+  line-height: $leading;
+  letter-spacing: var(--track-display);
+}
+
+// Gövde metni.
+@mixin body($size: 1rem) {
+  font-family: var(--font-sans);
+  font-size: $size;
+  font-weight: 400;
+  line-height: 1.75;
+  color: var(--ink-muted);
+}
+
+// Bölüm folyosu. Numara altın, başlık serif, aralarında tire yok.
+@mixin folio {
+  @include label(0.625rem);
+  color: var(--gold-ink);
+  letter-spacing: 0.28em;
+}
+
+// Odak halkası. Klavye kullanıcısı için her yerde aynı.
+@mixin focus-ring($color: var(--gold-ink)) {
+  &:focus-visible {
+    outline: 2px solid #{$color};
+    outline-offset: 4px;
+  }
+}
+
+// Bölüm zemininde duran doku plakası. Kendi videolarından türetildi,
+// desatüre edilip parlatıldı: doku verir, okumayla yarışmaz.
+@mixin plate($src, $opacity: 0.09, $position: center) {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('#{$src}');
+    background-size: cover;
+    background-position: #{$position};
+    opacity: #{$opacity};
+    pointer-events: none;
+    z-index: var(--z-plate);
+  }
+}
+
+// Bölümler arası sinematik geçiş.
+//
+// Her bölüm bir öncekinin zeminini kendi tepesinde taşır ve aşağı doğru kendi
+// zeminine çözer. Sayfa böylece birbirine yapıştırılmış slaytlar gibi değil,
+// zemini altınızda değişen tek bir yolculuk gibi okunuyor. Sinematik salondan
+// aydınlık sayfaya geçen tek sert kesme de bu şekilde yumuşuyor.
+@mixin edge-from($from, $height: clamp(5rem, 12vh, 11rem)) {
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: #{$height};
+    background: linear-gradient(to bottom, #{$from} 0%, transparent 100%);
+    pointer-events: none;
+    z-index: var(--z-plate);
+  }
+}
+
+// Bölüm iskeleti: konumlandırma, zemin, dikey ritim.
+@mixin section($ground: var(--paper)) {
+  position: relative;
+  isolation: isolate;
+  background: #{$ground};
+  padding-block: var(--section-y);
+  overflow: hidden;
+}
+
+// Bölüm içeriği her zaman aynı sol hattan başlar.
+@mixin section-inner {
+  position: relative;
+  z-index: var(--z-copy);
+  padding-inline: var(--content-x);
+  max-width: 84rem;
+}

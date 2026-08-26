@@ -1,0 +1,129 @@
+// Fontlar self-host ediliyor ve angular.json'daki styles dizisinden yükleniyor.
+// Google Fonts'a <link> yok. latin-ext alt kümesi Türkçe için zorunlu:
+// ı İ ş Ş ğ Ğ karakterleri o aralıkta.
+
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  // Lenis kendi yumuşatmasını yapar; native smooth scroll ile çakışmamalı.
+  scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+}
+
+@include still {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  // Yatay taşmaya karşı kesin bariyer. pan bölümü kendi içinde kaydırır.
+  overflow-x: clip;
+}
+
+// Lenis'in beklediği kancalar.
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+
+// Çapa hedefleri sabit barın altında kalmasın.
+[id='cozumler'],
+[id='hakkimizda'],
+[id='makaleler'],
+[id='yorumlar'],
+[id='danismanlik'] {
+  scroll-margin-top: 68px;
+}
+
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--gold-wash);
+  color: var(--ink);
+}
+
+// Ekran okuyucu için görünmez, klavye için erişilebilir.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// İçeriğe atla bağlantısı. Sinematik hero uzun olduğu için gerçekten gerekli.
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-skip);
+  transform: translateY(-120%);
+  padding: 0.85rem 1.5rem;
+  background: var(--ink);
+  color: var(--paper);
+  @include label(0.6875rem);
+
+  &:focus-visible {
+    transform: translateY(0);
+    outline: 2px solid var(--gold);
+    outline-offset: -4px;
+  }
+}

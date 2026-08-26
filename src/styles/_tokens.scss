@@ -1,0 +1,85 @@
+// Bozkurt Hukuk Bürosu tasarım token'ları. LIGHT TEMA.
+// Tek aksan rengi vardır ve sayfanın tamamında kilitlidir.
+// Saf siyah (#000) ve saf beyaz (#fff) hiçbir yerde kullanılmaz.
+
+:root {
+  // Zemin. Nötr taş, krem değil.
+  //
+  // Sıcak bej + pirinç ailesi (#f5f1ea, #faf7f1 ve benzerleri) bilinçli olarak
+  // kullanılmadı: prestijli marka brief'lerinde en çok tekrarlanan varsayılan o
+  // ve markayı görünmez kılıyor. Sıcaklığın tamamı görüntüden geliyor, zeminden
+  // değil; salonun ahşabı serin bir taşın üzerinde daha da ısınıyor.
+  --paper: #f6f6f4; // birincil zemin
+  --paper-raised: #fcfcfb; // üstteki yüzey
+  --paper-sunk: #ecedea; // dönüşümlü bant
+  --paper-deep: #e3e4e0; // en koyu açık ton
+
+  // Metin
+  --ink: #16181d; // birincil metin, hafif serin koyu
+  --ink-muted: #5f636b; // ikincil metin, #f6f6f4 üzerinde 6.4:1
+  // Meta ve folyo. #8a8e96 hoş duruyordu ama 9-12px'te en koyu zeminimizin
+  // (#e3e4e0) üzerinde 2.6:1'e düşüyordu, yani okunmuyordu. Bu değer en koyu
+  // zeminde bile AA'yı geçiyor.
+  --ink-faint: #5c6068;
+
+  // Aksan. Marka altını korunuyor, ama iki iş için iki değer gerekiyor.
+  --gold: #d4af37; // dekoratif: çizgi, işaret, altı çizili
+  --gold-ink: #7d6218; // METİN için. #d4af37 açık zeminde 2:1, yani okunmuyor.
+  --gold-wash: rgba(212, 175, 55, 0.14);
+  --gold-dim: rgba(125, 98, 24, 0.34);
+
+  // Hairline. Kart ve gölge yerine ayrım bunlarla yapılır.
+  --rule: rgba(22, 24, 29, 0.13);
+  --rule-strong: rgba(22, 24, 29, 0.26);
+
+  // Sinematik sahnenin kendi zemini. Video koyu bir dünya, sayfa açık:
+  // ikisi arasındaki kesme bilinçli ve sayfada yalnızca bir kez oluyor.
+  --stage: #0d0e10;
+  --stage-ink: #f5f5f2;
+
+  // Tipografi
+  --font-display: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+
+  --track-label: 0.22em;
+  --track-display: 0.02em;
+
+  // Ritim. VISUAL_DENSITY 2: bölüm arası boşluk cömert.
+  --gutter: clamp(1.5rem, 5vw, 6rem);
+  --section-y: clamp(6.5rem, 15vh, 13rem);
+  --measure: 58ch;
+
+  // Kenar çizgisinin (signature move) oturduğu şerit.
+  --spine-x: clamp(1.5rem, 3.2vw, 3rem);
+
+  // İçeriğin sol hizası. Sayfanın tamamı tek bir çizgiden başlar: hero'daki
+  // kapanış metni, bölüm başlıkları, footer, hepsi. Kenar çizgisinin göründüğü
+  // geniş ekranlarda içerik onun şeridini boşaltacak kadar içeri alınır.
+  --content-x: var(--gutter);
+
+  // Katman sırası. z-index tek yerde tanımlanır, bileşenlerde serbest sayı yok.
+  --z-plate: 0;
+  --z-stage: 0;
+  --z-grade: 1;
+  --z-copy: 2;
+  --z-spine: 40;
+  --z-nav: 50;
+  --z-skip: 100;
+}
+
+@media (min-width: 1001px) {
+  :root {
+    --content-x: calc(var(--spine-x) + 7rem);
+  }
+}
+
+// Hareket eğrileri. Sinematik his kolaylık eğrisinden gelir, süreden değil.
+$ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+
+// Kırılma noktaları. Şartnamede verilen beş değer, birebir.
+$bp-1000: 1000px;
+$bp-900: 900px;
+$bp-768: 768px;
+$bp-700: 700px;
+$bp-600: 600px;

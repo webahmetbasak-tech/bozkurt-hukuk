@@ -1,0 +1,260 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+  display: contents;
+}
+
+// ------------------------------------------------------------------- bar
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-nav);
+  // Kendi yığın bağlamını kurar.
+  //
+  // Bunsuz ::after (bar zemini) DOM sırasında logotipten SONRA geldiği için
+  // onun üstüne boyanıyor ve sol üstteki yazı tamamen kayboluyordu. Zeminler
+  // 0, içerik 1 katmanında; sıra artık boyama sırasına değil z-index'e bağlı.
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  // taste-skill sınırı: masaüstünde en fazla 80px. Burada 68px.
+  height: 68px;
+  padding: 0 var(--content-x);
+  pointer-events: none;
+
+  // Bar iki dünyada birden yaşıyor: sinematik salonun üstünde koyu ve sessiz,
+  // aydınlık sayfanın üstünde açık ve okunur. Zemin de metin de bu yüzden
+  // hero bittiğinde tersine döner.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(7, 7, 8, 0.62), rgba(7, 7, 8, 0));
+    z-index: 0;
+    transition: opacity 700ms $ease-out-expo;
+    pointer-events: none;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 700ms $ease-out-expo;
+    pointer-events: none;
+  }
+}
+
+:host(.is-revealed) .nav::before {
+  opacity: 0;
+}
+
+:host(.is-revealed) .nav::after {
+  opacity: 0.97;
+}
+
+.nav__mark {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  pointer-events: auto;
+  color: var(--stage-ink);
+  transition: color 700ms $ease-out-expo;
+  @include focus-ring(var(--gold));
+
+  &-name {
+    @include label(0.8125rem);
+    letter-spacing: 0.3em;
+    color: inherit;
+  }
+
+  &-sub {
+    @include label(0.5625rem);
+    letter-spacing: 0.2em;
+    text-transform: none;
+    font-weight: 400;
+    opacity: 0.72;
+    color: inherit;
+  }
+}
+
+:host(.is-revealed) .nav__mark {
+  color: var(--ink);
+  @include focus-ring;
+}
+
+.nav__links {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.2vw, 2.25rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms $ease-out-expo;
+}
+
+:host(.is-revealed) .nav__links {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.nav__link {
+  // Türkçe İ sorunundan kaçınmak için büyük harfe çevrilmiyor.
+  // Küçük punto ve geniş aralık aynı sakin etkiyi zaten veriyor.
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  padding-block: 0.4rem;
+  transition: color 380ms $ease-out-expo;
+  @include focus-ring;
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+// ---------------------------------------------------------- kenar çizgisi
+
+.spine {
+  position: fixed;
+  left: var(--spine-x);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: var(--z-spine);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding-left: 0.9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 900ms $ease-out-expo;
+}
+
+:host(.is-revealed) .spine {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.spine__rule {
+  position: absolute;
+  left: 0;
+  top: -0.4rem;
+  bottom: -0.4rem;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    rgba(125, 98, 24, 0) 0%,
+    var(--gold-dim) 18%,
+    var(--gold-dim) 82%,
+    rgba(125, 98, 24, 0) 100%
+  );
+}
+
+.spine__mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  @include focus-ring;
+}
+
+.spine__tick {
+  display: block;
+  width: 0.65rem;
+  height: 1px;
+  background: var(--rule-strong);
+  transform-origin: left center;
+  transition: background-color 420ms $ease-out-expo, transform 520ms $ease-out-expo;
+}
+
+.spine__folio {
+  @include label(0.5625rem);
+  color: var(--ink-faint);
+  letter-spacing: 0.18em;
+  transition: color 420ms $ease-out-expo;
+}
+
+.spine__mark:hover,
+.spine__mark:focus-visible {
+  .spine__tick {
+    background: var(--gold-dim);
+    transform: scaleX(1.5);
+  }
+
+  .spine__folio {
+    color: var(--ink-muted);
+  }
+}
+
+.spine__mark.is-active {
+  .spine__tick {
+    background: var(--gold-ink);
+    transform: scaleX(1.9);
+  }
+
+  .spine__folio {
+    color: var(--gold-ink);
+  }
+}
+
+// ------------------------------------------------------------ kırılmalar
+
+@include below($bp-1000) {
+  // Kenar boşluğu çizgiyi taşıyamaz. Bölüm folyoları zaten bölüm başlıklarında var.
+  .spine {
+    display: none;
+  }
+}
+
+@include below($bp-900) {
+  // Beş etiket tek satıra sığmıyor. Sıralamada en az gezinilen ikisi düşüyor;
+  // ikisi de kenar çizgisinden ve bölüm başlıklarından erişilebilir durumda.
+  .nav__link:nth-child(3),
+  .nav__link:nth-child(4) {
+    display: none;
+  }
+}
+
+@include below($bp-700) {
+  .nav {
+    height: 60px;
+  }
+
+  // Kalan üç etiket de sığmıyor; yalnızca dönüşüm bağlantısı kalır.
+  .nav__link:not(:last-child) {
+    display: none;
+  }
+}
+
+@include below($bp-600) {
+  .nav__mark-sub {
+    display: none;
+  }
+}
+
+// ------------------------------------------------------ hareket azaltma
+
+@include still {
+  .nav::before,
+  .nav::after,
+  .nav__mark,
+  .nav__links,
+  .spine {
+    transition: none;
+  }
+}

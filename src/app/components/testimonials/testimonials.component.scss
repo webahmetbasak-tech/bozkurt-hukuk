@@ -1,0 +1,163 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.quotes {
+  @include section(var(--paper-deep));
+  @include edge-from(var(--paper));
+  @include plate('/assets/img/plate-desk.jpg', 0.13, center 40%);
+}
+
+.quotes__inner {
+  @include section-inner;
+}
+
+.quotes__head {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(1rem, 2.4vw, 2.25rem);
+  margin-bottom: clamp(3.5rem, 10vh, 7rem);
+}
+
+.quotes__folio {
+  @include folio;
+}
+
+.quotes__title {
+  @include display(clamp(2rem, 5.2vw, 4.25rem), 300, 1.05);
+  color: var(--ink);
+}
+
+// ----------------------------------------------------------------- liste
+
+.quotes__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 7vh, 5rem);
+}
+
+// Kutu yok. Her yorum kendi girintisiyle duruyor ve girinti dönüşümlü:
+// üç eşit kart yerine sırayla söz alan üç ses.
+.quote {
+  position: relative;
+  max-width: 46rem;
+  padding-left: clamp(1.5rem, 3vw, 3rem);
+  border-left: 1px solid var(--rule);
+  // Spotlight dışındaki durum. Sönük değil, geri çekilmiş.
+  opacity: 0.52;
+  transition: opacity 620ms $ease-out-expo, border-color 620ms $ease-out-expo;
+
+  &:nth-child(2) {
+    margin-left: auto;
+  }
+
+  &:nth-child(3) {
+    margin-left: clamp(0rem, 8vw, 9rem);
+  }
+
+  &.is-lit {
+    opacity: 1;
+    border-left-color: var(--gold);
+  }
+}
+
+.quote__glyph {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-bottom: clamp(1rem, 2.4vh, 1.6rem);
+  filter: invert(38%) sepia(64%) saturate(548%) hue-rotate(9deg) brightness(92%) contrast(88%);
+  opacity: 0.62;
+}
+
+.quote__body {
+  @include display(clamp(1.15rem, 2.1vw, 1.85rem), 300, 1.44);
+  color: var(--ink);
+  margin-bottom: clamp(1.25rem, 3vh, 2rem);
+}
+
+.quote__by {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.quote__rule {
+  display: block;
+  width: 1.75rem;
+  height: 1px;
+  background: var(--rule-strong);
+  flex: 0 0 auto;
+}
+
+.quote__name {
+  @include label(0.5625rem);
+  color: var(--ink-muted);
+  letter-spacing: 0.24em;
+}
+
+.quote__matter {
+  @include label(0.5625rem);
+  color: var(--ink-faint);
+  letter-spacing: 0.24em;
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--rule);
+}
+
+// --------------------------------------------------------------- kaynak
+
+.quotes__source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: clamp(3rem, 8vh, 5rem);
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--gold-dim);
+  @include label(0.6875rem);
+  color: var(--gold-ink);
+  transition: border-color 420ms $ease-out-expo, gap 420ms $ease-out-expo;
+  @include focus-ring;
+
+  img {
+    width: 0.9rem;
+    height: 0.9rem;
+    filter: invert(38%) sepia(64%) saturate(548%) hue-rotate(9deg) brightness(92%) contrast(88%);
+  }
+
+  &:hover {
+    border-bottom-color: var(--gold);
+    gap: 1.2rem;
+  }
+}
+
+// ------------------------------------------------------------ kırılmalar
+
+@include below($bp-900) {
+  .quote,
+  .quote:nth-child(2),
+  .quote:nth-child(3) {
+    margin-left: 0;
+    max-width: none;
+  }
+}
+
+@include below($bp-600) {
+  .quotes__head {
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+}
+
+@include still {
+  // Odak kayması hareket demek. Kapalıyken üçü de tam okunur olmalı.
+  .quote {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

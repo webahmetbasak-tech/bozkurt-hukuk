@@ -1,0 +1,230 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.areas {
+  @include section(var(--paper));
+  // Bölümün tepesi hero'daki yükseltinin bittiği tonla birebir aynı: --paper.
+  //
+  // --paper-sunk denendi ve bölümün üstü gövdesinden koyu kaldığı için tam
+  // birleşme noktasında 6 seviyelik bir çukur bıraktı; ölçümde tek görünür
+  // basamak oydu. Bant aynı zamanda doku plakasını tepeden maskeliyor,
+  // böylece plaka da kenarda birden başlamıyor.
+  @include edge-from(var(--paper), clamp(4rem, 9vh, 8rem));
+  @include plate('/assets/img/plate-bench.jpg', 0.13, center 30%);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  padding-block: 0;
+}
+
+.areas__inner {
+  @include section-inner;
+  width: 100%;
+  padding-block: var(--section-y);
+  max-width: none;
+}
+
+// ---------------------------------------------------------------- başlık
+
+.areas__head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: clamp(1rem, 2.4vw, 2.25rem);
+  margin-bottom: clamp(3rem, 9vh, 6.5rem);
+  max-width: 74rem;
+}
+
+.areas__folio {
+  @include folio;
+}
+
+.areas__title {
+  @include display(clamp(2rem, 5.2vw, 4.25rem), 300, 1.05);
+  color: var(--ink);
+}
+
+.areas__lede {
+  @include body(clamp(0.9375rem, 1.05vw, 1.0625rem));
+  grid-column: 2;
+  margin-top: clamp(1rem, 2.4vh, 1.75rem);
+  max-width: 46ch;
+}
+
+// ------------------------------------------------------------------- ray
+
+.areas__track {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  will-change: transform;
+}
+
+.area {
+  flex: 0 0 auto;
+  width: clamp(19rem, 27vw, 27rem);
+  padding-right: clamp(2.5rem, 5vw, 5rem);
+  // Ayrım kart değil hairline ile. İlk sütunda çizgi yok.
+  border-left: 1px solid var(--rule);
+  padding-left: clamp(1.5rem, 2.6vw, 2.75rem);
+
+  &:first-child {
+    border-left: none;
+    padding-left: 0;
+  }
+}
+
+.area__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: clamp(1.5rem, 3.4vh, 2.25rem);
+  border: 1px solid var(--rule);
+  background: var(--paper-raised);
+
+  img {
+    width: 1.85rem;
+    height: 1.85rem;
+    // Phosphor glifleri siyah geliyor; marka altınına çeviriyoruz.
+    // Elle SVG çizmek yerine hazır glifi boyamak doğru yol.
+    filter: invert(38%) sepia(64%) saturate(548%) hue-rotate(9deg) brightness(92%) contrast(88%);
+  }
+}
+
+.area__folio {
+  @include label(0.5625rem);
+  display: block;
+  color: var(--ink-faint);
+  letter-spacing: 0.24em;
+  margin-bottom: clamp(0.7rem, 1.6vh, 1rem);
+}
+
+.area__name {
+  @include display(clamp(1.6rem, 2.9vw, 2.6rem), 300, 1.12);
+  color: var(--ink);
+  // min-height zaten yer ayırıyor; üstüne margin eklemek boşluğu iki katına çıkarıyordu.
+  margin-bottom: 0.35rem;
+  // "Gayrimenkul Hukuku" iki satıra düşerken "İş Hukuku" tek satırda kalıyor.
+  // İki satırlık yer ayırmak açıklamaları ortak bir hatta indiriyor; ray
+  // böylece düzgün bir editoryal indeks gibi okunuyor.
+  min-height: 2.24em;
+}
+
+.area__scope {
+  @include body(0.875rem);
+  max-width: 34ch;
+}
+
+// ------------------------------------------------------------ kırılmalar
+
+@include below($bp-900) {
+  .area {
+    width: clamp(17rem, 40vw, 22rem);
+  }
+}
+
+// 768px altında yatay pan kurulmuyor. Bölüm dikey editoryal listeye düşer.
+@include below($bp-768) {
+  .areas {
+    min-height: 0;
+    overflow: visible;
+    display: block;
+  }
+
+  .areas__track {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    transform: none !important;
+  }
+
+  .area {
+    width: 100%;
+    padding: clamp(1.75rem, 5vh, 2.75rem) 0;
+    border-left: none;
+    border-top: 1px solid var(--rule);
+    padding-left: 0;
+
+    &:first-child {
+      border-top: 1px solid var(--rule);
+      padding-left: 0;
+    }
+  }
+
+  // Dikey listede ikon başlığın yanına geçiyor: dikey yığında kendi satırını
+  // hak edecek kadar bilgi taşımıyor.
+  .area {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1.25rem;
+    align-items: start;
+  }
+
+  .area__icon {
+    grid-row: 1 / span 2;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 0;
+  }
+
+  .area__folio {
+    margin-bottom: 0.4rem;
+  }
+
+  .area__name {
+    min-height: 0;
+    margin-bottom: 0.75rem;
+  }
+
+  .area__scope {
+    grid-column: 2;
+    max-width: 46ch;
+  }
+}
+
+@include below($bp-600) {
+  .areas__head {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    margin-bottom: clamp(2rem, 6vh, 3rem);
+  }
+
+  .areas__lede {
+    grid-column: 1;
+  }
+}
+
+// Hareket azaltmada da yatay pan kurulmaz; iki sütunlu dikey listeye düşer.
+@include still {
+  .areas {
+    min-height: 0;
+    overflow: visible;
+    display: block;
+  }
+
+  .areas__track {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: clamp(2rem, 5vw, 4rem);
+    transform: none !important;
+  }
+
+  .area {
+    width: 100%;
+    padding: clamp(1.75rem, 5vh, 2.75rem) 0;
+    border-left: none;
+    border-top: 1px solid var(--rule);
+    padding-left: 0;
+
+    &:first-child {
+      padding-left: 0;
+    }
+  }
+}

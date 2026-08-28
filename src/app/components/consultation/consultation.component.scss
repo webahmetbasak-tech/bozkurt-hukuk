@@ -267,6 +267,10 @@
     min-height: 0;
   }
 
+  .consult__spine {
+    display: none;
+  }
+
   .consult__actions {
     flex-direction: column;
     align-items: flex-start;

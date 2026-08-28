@@ -11,7 +11,10 @@ import {
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Swiper from 'swiper';
-import 'swiper/css';
+// Swiper CSS'i burada import edilmiyor — angular.json'ın global `styles`
+// dizisinde (bkz. cinematic-hero.component.ts'teki aynı notun uzun açıklaması:
+// component dosyasından side-effect import edilen swiper CSS'i, hiçbir yerden
+// tetiklenmeyen yetim bir lazy chunk'a düşüp hiç yüklenmiyordu).
 import { PRACTICE_AREAS, type PracticeArea } from '../practice-areas/practice-areas.data';
 
 gsap.registerPlugin(ScrollTrigger);

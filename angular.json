@@ -78,6 +78,8 @@
               "@fontsource/cormorant-garamond/latin-ext-400.css",
               "@fontsource/cormorant-garamond/latin-ext-500.css",
               "@fontsource-variable/archivo/wght.css",
+              "swiper/swiper.css",
+              "node_modules/swiper/modules/effect-fade.css",
               "src/styles.scss"
             ],
             "stylePreprocessorOptions": {

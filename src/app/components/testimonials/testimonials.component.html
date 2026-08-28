@@ -6,12 +6,23 @@
     </header>
 
     <!--
-      YER TUTUCU: aşağıdaki üç yorum gerçek değildir ve bu haliyle yayına
-      alınmamalıdır. Gerçek müvekkil yorumları geldiğinde bu diziyi
-      testimonials.component.ts içinden değiştirin.
+      Google Haritalar'daki gerçek müvekkil yorumları (bkz. reviewsUrl).
+      Müvekkil gizliliği için isim yerine yalnızca baş harfler kullanılıyor.
     -->
+    @let quotes = [
+      {
+        body: 'İki dosya üzerinde birlikte çalıştık. Güler yüz ve samimiyetle sorularınızı cevaplıyor. Alanında uzman ve konulara hakim, gayet başarılı sonuçlar aldık. Kendisine minnettarım.',
+        name: 'A.B.',
+        matter: 'Google Yorumu',
+      },
+      {
+        body: 'Başta çok önyargılı yaklaştığım için özür dilerim. Daha önceki davalarımda başka meslektaşlarınızla sorun yaşamıştım. Her işte bir hayır vardır, iyi ki sizi tanımışım ve samimiyetinize güvenmişim. Tüm ilgi ve alakanız için teşekkür ederim.',
+        name: 'A.K.',
+        matter: 'Google Yorumu',
+      },
+    ];
     <ul class="quotes__list">
-      @for (item of testimonials; track item.folio) {
+      @for (item of quotes; track item.name) {
         <li class="quote" data-quote>
           <img
             class="quote__glyph"

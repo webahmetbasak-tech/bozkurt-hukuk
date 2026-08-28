@@ -13,8 +13,14 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Swiper from 'swiper';
 import { Autoplay, EffectFade } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/effect-fade';
+// Swiper CSS'i (base + effect-fade) BURADAN `import 'swiper/css'` ile
+// alınmıyor — angular.json'ın global `styles` dizisinde. Component
+// dosyasından side-effect import edilince Angular'ın derleyicisi bunu
+// hiçbir yerden tetiklenmeyen yetim bir lazy chunk'a ayırıyordu (index.html'de
+// referansı yok), bu da `.swiper-wrapper`in `display:flex` yerine tarayıcı
+// varsayılanı `display:block` ile render olmasına ve mobil hero'nun fade
+// slaytlarının hepsinin aynı anda görünür/görünmez olmasına yol açıyordu
+// (gerçek cihazda + prod build'de doğrulandı). BU IMPORT'U GERİ EKLEME.
 
 import { ScrollService } from '../scroll.service';
 

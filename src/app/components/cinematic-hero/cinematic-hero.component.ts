@@ -13,19 +13,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Swiper from 'swiper';
 import { Autoplay, EffectFade } from 'swiper/modules';
-// NOT: Swiper CSS'i (base + effect-fade) burada `import 'swiper/css'` ile
-// almıyoruz — angular.json'ın global `styles` dizisinde (bkz. orada). Sebebi:
-// component dosyasından side-effect import edilen bu CSS, Angular'ın esbuild
-// tabanlı derleyicisinde HİÇBİR yerden tetiklenmeyen, yetim bir lazy chunk'a
-// (`main-*.css`) düşüyordu — index.html'de referansı yok, hiçbir dinamik
-// import onu yüklemiyor. Sonuç: `.swiper-wrapper` her zaman `display:flex`
-// yerine tarayıcı varsayılanı `display:block` ile render oluyor, tüm
-// slaytların `offsetLeft`i (ve dolayısıyla fade efektinin okuduğu
-// `progress`) 0'a düşüyor, hepsi aynı anda opacity:1/0 oluyordu. Gerçek
-// telefonda ve prod build'de (dev sunucusunda değil, çünkü Vite geliştirme
-// modunda tüm stilleri senkron enjekte ediyor) doğrulandı. Global
-// `angular.json` styles dizisi CSS'i her zaman ana stylesheet'e gömüyor,
-// bu riski tamamen ortadan kaldırıyor.
+import 'swiper/css';
+import 'swiper/css/effect-fade';
 
 import { ScrollService } from '../scroll.service';
 
@@ -108,10 +97,6 @@ export class CinematicHeroComponent implements AfterViewInit, OnDestroy {
   protected readonly mobileSlides: readonly { avif: string | null; jpg: string }[] = [
     { avif: 'assets/img/hero-mobile.avif', jpg: 'assets/img/hero-mobile.avif' },
     { avif: 'assets/img/hero-mobile-1.avif', jpg: 'assets/img/hero-mobile-1.avif' },
-    { avif: 'assets/img/hero-mobile-4.avif', jpg: 'assets/img/hero-mobile-4.avif' },
-    { avif: 'assets/img/hero-mobile-5.avif', jpg: 'assets/img/hero-mobile-5.avif' },
-    { avif: 'assets/img/hero-mobile-2.avif', jpg: 'assets/img/hero-mobile-2.avif' },
-    { avif: 'assets/img/hero-mobile-3.avif', jpg: 'assets/img/hero-mobile-3.avif' },
   ];
 
   /**
@@ -249,6 +234,16 @@ export class CinematicHeroComponent implements AfterViewInit, OnDestroy {
         tap: (swiper) => swiper.slideNext(),
       },
     });
+
+    // BUG: Swiper'ın fade+crossFade opacity hesabı her slaytın `progress`
+    // değerine bakıyor (bkz. swiper/modules/effect-fade.mjs). `ngAfterViewInit`
+    // içinde kurulduğu anda layout henüz tam oturmamışsa bu değer tüm
+    // slaytlarda hesaplanmadan kalıyor ve `?? 0` varsayılanı yüzünden HEPSİ
+    // aynı anda opacity:1 oluyor — ilk otomatik geçişte de hepsi birden 0'a
+    // düşüp hero tamamen boş kalıyor (gerçek cihazda doğrulandı, tarayıcıdan
+    // bağımsız). Bir sonraki frame'de `update()` zorlamak ilerlemeyi doğru
+    // yeniden hesaplatıyor.
+    requestAnimationFrame(() => this.swiper?.update());
   }
 
   /**

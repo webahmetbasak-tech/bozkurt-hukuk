@@ -487,20 +487,11 @@ export class CinematicHeroComponent implements AfterViewInit, OnDestroy {
       );
 
       // FAZ 1, 0.00 - 0.30: VARIŞ
-      // Firma kimliği satır satır kurulur, sonra yukarı süzülüp çekilir.
-      timeline
-        // Transform'un iki ucu burada tanımlı. CSS yalnızca ilk boyamada
-        // opaklığı kesiyor (bkz. .hero__line); transform'a karışmıyor, çünkü
-        // to() ile bırakıldığında GSAP CSS'teki yüzdeyi yPercent olarak okumuyor
-        // ve satırlar maskenin içinde kilitli kalıyordu.
-        .fromTo(
-          '[data-hero-line]',
-          { yPercent: 118, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.1, stagger: 0.035 },
-          0.01,
-        )
-        .fromTo('[data-hero-tagline]', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.06 }, 0.13)
-        .to('[data-hero-opening]', { opacity: 0, y: -52, filter: 'blur(7px)', duration: 0.08 }, 0.22);
+      // Firma kimliği bloğu (data-hero-line/tagline/opening) HTML'den
+      // kaldırılmıştı; onu hedefleyen GSAP çağrıları da (konsolda "GSAP
+      // target not found" uyarısı üretiyorlardı, her scroll/refresh'te
+      // timeline yeniden kurulduğu için tekrar tekrar) burada kaldırıldı.
+      // Geriye yalnızca gerçekten var olan okunabilirlik katmanı kaldı.
 
       // Okunabilirlik katmanı yazıyla birlikte gelir ve yazıyla birlikte gider.
       timeline

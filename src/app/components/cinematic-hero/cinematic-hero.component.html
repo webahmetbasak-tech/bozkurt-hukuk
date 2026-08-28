@@ -1,106 +1,88 @@
-<!-- Kaydırma kapsayıcısı. Sinematik sahne içinde 100vh sticky olarak durur. -->
-<div class="hero-scroll-container" #scrollContainer>
-  <div class="hero-sticky-stage">
-    @if (isMobile()) {
-      <!--
-        Mobil sahne. Video yerine tek bir AVIF.
-        Ağ transferi 4.09 MB'den 37.7 KB'ye iniyor ve video'ya özgü tüm iOS
-        kırılganlığı (dekoder hazırlama, takılan seek, Low Power Mode) ortadan
-        kalkıyor: sürülecek bir video yok, yalnızca GPU üzerinde bir dönüşüm var.
+@if (isMobile()) {
+  <!--
+    Mobil hero. nilsamsee.at/en referansıyla birebir: otomatik oynayan,
+    parmakla kaydırılabilir bir Swiper fade slaytı. Scroll-scrub yok, hiçbir
+    yazı görselin üzerine binmiyor — referans sitede de böyle, başlık hero'dan
+    SONRA ayrı bir modülde. Kimlik bloğu bu yüzden hero'nun dışında, aşağıda.
 
-        AVIF'i iOS Safari ancak 16.4'ten itibaren destekliyor; JPEG yedeği
-        olmasaydı daha eski cihazlarda hero tamamen boş kalırdı.
-      -->
-      <picture class="hero__image" #heroImage data-hero-image aria-hidden="true">
-        <source srcset="assets/img/hero-mobile.avif" type="image/avif" />
-        <img
-          src="assets/img/hero-mobile.jpg"
-          alt=""
-          width="896"
-          height="1200"
-          loading="eager"
-          fetchpriority="high"
-          decoding="sync"
-        />
-      </picture>
-
-      <!-- Altın parlama. Rölyefin ve kazınmış yazıların üzerinden geçer. -->
-      <div class="hero__sheen" data-hero-sheen aria-hidden="true"></div>
-    } @else {
-      <!--
-        Poster canlı bir kare tutucudur, süs değil. Gerçek bir video karesi
-        boyanana kadar ekranda kalır: metadata geldiği anda kaldırılırsa iOS'ta
-        sahne boş kalır, çünkü iOS hiç oynatılmamış sessiz bir videoyu boyamaz.
-      -->
-      <img
-        class="hero__poster"
-        #poster
-        src="assets/video/court_desktop_poster.jpg"
-        alt=""
-        fetchpriority="high"
-        decoding="async"
-        aria-hidden="true"
-      />
-
-      <!--
-        src burada yok. Bileşen imperatif olarak atar, böylece kaynak yalnızca
-        gerçekten gerektiğinde istenir.
-      -->
-      <video
-        class="hero__video"
-        #video
-        muted
-        playsinline
-        preload="auto"
-        disablePictureInPicture
-        aria-hidden="true"
-        tabindex="-1"
-      ></video>
-    }
-
-    <!-- Filmik derecelendirme ve vinyet. Kontrast düzeltmesi değil, renk işi. -->
-    <div class="hero__grade" data-hero-grade aria-hidden="true"></div>
-    <div class="hero__vignette" data-hero-vignette aria-hidden="true"></div>
-
-    <!--
-      Okunabilirlik katmanı. Tam kadraj karartma değil: sahnenin tamamını kaplar ama
-      ağırlığı yalnızca yazının oturduğu sol alt köşededir ve hiçbir yerde sert kenarı
-      yoktur. Yazı olmadığı fazda tamamen çekilir, böylece salon açıkta kalır.
-    -->
-    <div class="hero__scrim" data-hero-scrim aria-hidden="true"></div>
-
-    <!--
-      Devir teslim yükseltisi. Sahnenin alt kenarını sayfa zeminine taşır, böylece
-      koyu salon ile aydınlık gövde arasındaki sert yatay kesme kaybolur.
-      Yalnızca scrub'ın son diliminde beliriyor; hero boyunca görünmez.
-    -->
-    <div class="hero__riser" data-hero-riser aria-hidden="true"></div>
-
-    <div class="hero__frame">
-      <!-- FAZ 1: VARIŞ -->
-      <div class="hero__opening" data-hero-opening>
-        <h1 class="hero__firm">
-          <span class="hero__mask"><span class="hero__line" data-hero-line>Bozkurt</span></span>
-          <span class="hero__mask"><span class="hero__line" data-hero-line>Hukuk Bürosu</span></span>
-        </h1>
-        <p class="hero__tagline" data-hero-tagline>Adalet ve Hakkaniyetle</p>
-      </div>
-
-      <!-- FAZ 3: AVUKAT KİMLİĞİ. Kapanış jeneriği. -->
-      <div class="hero__closing" data-hero-closing>
-        <div class="hero__attorney-block" data-hero-attorney>
-          <p class="hero__role">AVUKAT</p>
-          <p class="hero__attorney">Mustafa Emirhan Bozkurt</p>
-        </div>
-
-        <!-- Kenar çizgisi burada doğar ve sayfanın geri kalanını kat eder. -->
-        <span class="hero__spine" data-hero-spine aria-hidden="true"></span>
-
-        <a class="hero__cta" href="#danismanlik" data-hero-cta>
-          <span class="hero__cta-label">İLETİŞİM / DANIŞMANLIK</span>
-          <span class="hero__cta-rule" aria-hidden="true"></span>
-        </a>
+    AVIF'i iOS Safari ancak 16.4'ten itibaren destekliyor; JPEG yedeği
+    olmasaydı daha eski cihazlarda hero tamamen boş kalırdı.
+  -->
+  <div class="hero-mobile-stage">
+    <div class="hero__swiper swiper" #heroSwiper aria-hidden="true">
+      <div class="swiper-wrapper">
+        @for (slide of mobileSlides; track $index) {
+          <div class="swiper-slide">
+            <picture>
+              @if (slide.avif) {
+                <source [srcset]="slide.avif" type="image/avif" />
+              }
+              <img
+                [src]="slide.jpg"
+                alt=""
+                width="896"
+                height="1200"
+                loading="eager"
+                [attr.fetchpriority]="$first ? 'high' : null"
+                decoding="sync"
+              />
+            </picture>
+          </div>
+        }
       </div>
     </div>
   </div>
-</div>
+
+  <!--
+    Kimlik bloğu. Referans sitede de görselin üzerinde değil, hemen altında
+    düz bir metin modülü. Scroll-scrub yok, tek seferlik bir reveal.
+  -->
+  <section class="hero-identity" data-hero-identity>
+    <div class="hero-identity__inner">
+      <p class="hero-identity__tagline" data-identity-fade>Adalet ve Hakkaniyetle</p>
+      <h1 class="hero-identity__firm" data-identity-fade>Bozkurt Hukuk Bürosu</h1>
+      <div class="hero-identity__attorney" data-identity-fade>
+        <p class="hero-identity__role">Avukat</p>
+        <p class="hero-identity__name">Mustafa Emirhan Bozkurt</p>
+      </div>
+      <a class="hero-identity__cta" href="#danismanlik" data-identity-fade>
+        <span>İletişim / Danışmanlık</span>
+        <span class="hero-identity__cta-rule" aria-hidden="true"></span>
+      </a>
+    </div>
+  </section>
+} @else {
+  <!-- Kaydırma kapsayıcısı. Sinematik sahne içinde 100vh sticky olarak durur. -->
+  <div class="hero-scroll-container" #scrollContainer>
+    <div class="hero-sticky-stage">
+      <!--
+        Video yerine 5 karelik Canvas Image Sequence — bkz. bu component'in
+        `setupCanvasScene`/`drawFrame` metotları. Galeri (Büro) bölümündeki
+        Three.js 3D halka canvas'ıyla HİÇBİR ilişkisi yok, tamamen ayrı bir
+        sistem. Boyama tamamen JS'ten; öncesinde altındaki koyu sahne zemini
+        (:host/--stage) görünür, ekran hiçbir zaman boş/kırık görünmez.
+      -->
+      <canvas class="hero__canvas" #heroCanvas aria-hidden="true"></canvas>
+
+      <!-- Filmik derecelendirme ve vinyet. Kontrast düzeltmesi değil, renk işi. -->
+      <div class="hero__grade" data-hero-grade aria-hidden="true"></div>
+      <div class="hero__vignette" data-hero-vignette aria-hidden="true"></div>
+
+      <!--
+        Okunabilirlik katmanı. Tam kadraj karartma değil: sahnenin tamamını kaplar ama
+        ağırlığı yalnızca yazının oturduğu sol alt köşededir ve hiçbir yerde sert kenarı
+        yoktur. Yazı olmadığı fazda tamamen çekilir, böylece salon açıkta kalır.
+      -->
+      <div class="hero__scrim" data-hero-scrim aria-hidden="true"></div>
+
+      <!--
+        Devir teslim yükseltisi. Sahnenin alt kenarını sayfa zeminine taşır, böylece
+        koyu salon ile aydınlık gövde arasındaki sert yatay kesme kaybolur.
+        Yalnızca scrub'ın son diliminde beliriyor; hero boyunca görünmez.
+      -->
+      <div class="hero__riser" data-hero-riser aria-hidden="true"></div>
+
+    
+    </div>
+  </div>
+}

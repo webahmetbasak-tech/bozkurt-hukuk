@@ -25,9 +25,8 @@
 
 // ------------------------------------------------------------------ kadraj
 
-.hero__poster,
-.hero__video,
-.hero__image {
+.hero__canvas,
+.hero__swiper {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -35,65 +34,113 @@
   z-index: var(--z-stage);
 }
 
-.hero__poster {
-  object-fit: cover;
-  // Gerçek bir kare boyandığında kalkar, metadata geldiğinde değil.
-  transition: opacity 420ms $ease-out-expo;
-
-  &.is-gone {
-    opacity: 0;
-  }
-}
-
-.hero__video {
-  object-fit: cover;
-  // Poster hâlâ üstteyken video görünmez; ilk kare boyanınca açılır.
-  opacity: 0;
-  transition: opacity 420ms $ease-out-expo;
-
-  &.is-live {
-    opacity: 1;
-  }
-}
-
-// Mobil sahne. Video yok; sinematik his bu görselin dönüşümünden geliyor.
-.hero__image {
+.hero__canvas {
+  // object-fit: cover'ın karşılığı JS tarafında (drawCover) uygulanıyor;
+  // canvas'ın kendi CSS boyutu her zaman sahneyi dolduruyor.
   display: block;
-  // Yaklaşma kadrajın üst yarısına, kürsüye ve büste doğru olsun.
-  transform-origin: 50% 38%;
-  will-change: transform;
+}
 
-  img {
+// Mobil sahne. nilsamsee.at/en referansıyla birebir: otomatik oynayan,
+// parmakla kaydırılabilir bir crossfade, scroll'a bağlı değil.
+.hero__swiper {
+  .swiper-wrapper,
+  .swiper-slide {
+    height: 100%;
+  }
+
+  .swiper-slide img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
+
+  // JS henüz Swiper'ı kurmadan önce (reduced-motion dahil) yalnızca ilk
+  // slayt görünsün; aksi halde tüm slaytlar üst üste, opak biner.
+  &:not(.swiper-initialized) .swiper-slide:not(:first-child) {
+    display: none;
+  }
 }
 
-// Altın parlama. Rölyefin ve kazınmış yazıların üzerinden geçen ışık.
-// Sadece transform ile sürülüyor; background-position animasyonu repaint ister.
-.hero__sheen {
-  position: absolute;
-  top: -10%;
-  bottom: -10%;
-  left: 0;
-  width: 62%;
-  z-index: var(--z-grade);
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform;
-  mix-blend-mode: soft-light;
-  // Zirve bandı eskiden 42-62% arası dardı (20 puan), 62%'lik bir bant için
-  // bu dar bant sert bir flaş gibi görünüyordu. Şimdi geniş ve simetrik:
-  // yükseliş de iniş de aynı yumuşaklıkta, tepe alfa da hafif düşürüldü.
-  background: linear-gradient(
-    104deg,
-    rgba(255, 233, 176, 0) 0%,
-    rgba(255, 236, 189, 0.26) 46%,
-    rgba(255, 245, 214, 0.5) 52%,
-    rgba(255, 236, 189, 0.26) 58%,
-    rgba(255, 233, 176, 0) 100%
-  );
+// ------------------------------------------------------------ mobil hero
+//
+// nilsamsee.at/en referansıyla birebir: sahne yalnızca görsel, hiçbir yazı
+// üzerine binmiyor. Kimlik (firma adı, unvan, avukat adı, CTA) hemen altında,
+// ayrı ve düz bir modülde — referans sitede de böyle, MOD-Text hero'dan
+// sonra geliyor.
+.hero-mobile-stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--stage);
+}
+
+.hero-identity {
+  @include section(var(--paper));
+}
+
+.hero-identity__inner {
+  @include section-inner;
+}
+
+.hero-identity__tagline {
+  @include label(0.75rem);
+  color: var(--gold-ink);
+  letter-spacing: 0.32em;
+  margin-bottom: 1rem;
+}
+
+.hero-identity__firm {
+  @include display(clamp(2rem, 9vw, 2.75rem), 300, 1.08);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  margin-bottom: clamp(1.75rem, 5vh, 2.5rem);
+}
+
+.hero-identity__attorney {
+  margin-bottom: clamp(1.75rem, 5vh, 2.5rem);
+}
+
+.hero-identity__role {
+  @include label(0.6875rem);
+  color: var(--gold-ink);
+  letter-spacing: 0.32em;
+  margin-bottom: 0.5rem;
+}
+
+.hero-identity__name {
+  @include display(clamp(1.375rem, 5vw, 1.75rem), 300, 1.2);
+  color: var(--ink);
+}
+
+.hero-identity__cta {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  @include focus-ring;
+
+  span:first-child {
+    @include label(0.6875rem);
+    color: var(--ink);
+  }
+}
+
+.hero-identity__cta-rule {
+  display: block;
+  height: 1px;
+  width: 100%;
+  background: var(--gold-dim);
+  transform-origin: left center;
+  transition: background-color 420ms $ease-out-expo, transform 620ms $ease-out-expo;
+}
+
+.hero-identity__cta:hover .hero-identity__cta-rule,
+.hero-identity__cta:focus-visible .hero-identity__cta-rule {
+  background: var(--gold);
+  transform: scaleX(1.06);
 }
 
 // -------------------------------------------------------- derecelendirme
@@ -103,18 +150,7 @@
   inset: 0;
   z-index: var(--z-grade);
   pointer-events: none;
-  // Salonu karartmak için değil, altına doğru ağırlık vermek için.
-  // Üst üçte iki neredeyse dokunulmadan kalır.
-  // Alt durak 0.78'den 0.46'ya indirildi: iki karartma katmanı üst üste binince
-  // sayfanın en altı boydan boya neredeyse siyah oluyordu ve light temanın
-  // ortasında koyu bir kuşak bırakıyordu.
-  background: linear-gradient(
-    to bottom,
-    rgba(7, 7, 8, 0.28) 0%,
-    rgba(7, 7, 8, 0.04) 32%,
-    rgba(7, 7, 8, 0.22) 72%,
-    rgba(7, 7, 8, 0.3) 100%
-  );
+
   opacity: 0.45;
 }
 
@@ -144,30 +180,7 @@
   z-index: var(--z-grade);
   pointer-events: none;
   opacity: 0;
-  background:
-    // Çekirdek metnin arkasına çapalı, kadrajın dibine değil.
-    //
-    // Kapanış metni yukarı alınınca radial onun altında kaldı ve yazı korumasız
-    // bırakıldı. Merkez yazının bandına taşındı: koruma yalnızca gerektiği yerde,
-    // sağ taraf ve dip açık kalmaya devam ediyor.
-    radial-gradient(
-      82% 62% at 6% 74%,
-      rgba(7, 7, 8, 0.92) 0%,
-      rgba(7, 7, 8, 0.78) 30%,
-      rgba(7, 7, 8, 0.46) 56%,
-      rgba(7, 7, 8, 0.14) 78%,
-      rgba(7, 7, 8, 0) 92%
-    ),
-    // Yazının okunurluğunu taşıyan asıl katman yukarıdaki radial. Bu linear
-    // yalnızca bandı boydan boya karartıyordu; dibe doğru iyice geri çekiliyor
-    // ki devir teslim yükseltisi karanlıkla boğuşmasın.
-    linear-gradient(
-      to top,
-      rgba(7, 7, 8, 0.2) 0%,
-      rgba(7, 7, 8, 0.4) 16%,
-      rgba(7, 7, 8, 0.14) 40%,
-      rgba(7, 7, 8, 0) 62%
-    );
+
 }
 
 // Devir teslim yükseltisi. Sahnenin son diliminde beliriyor ve alt kenarı
@@ -190,17 +203,12 @@
   // gibi duruyordu; sıcak bir sisten geçmek pencerelerden gelen ışığın sayfaya
   // taşması gibi okunuyor, yani hikaye kesilmiyor.
   background: linear-gradient(
-    to top,
-    var(--paper) 0,
-    rgba(249, 247, 244, 0.94) 88px,
-    rgba(246, 242, 235, 0.6) 132px,
-    // 170-260px kapanış metninin bandı: yükselti burada inceliyor, aksi halde
-    // beyaz serifin arkasını aydınlatıp yazıyı okunmaz hale getiriyor.
-    rgba(242, 235, 223, 0.3) 176px,
-    rgba(233, 221, 201, 0.15) 232px,
-    rgba(219, 200, 172, 0.08) 310px,
-    rgba(205, 183, 150, 0.035) 400px,
-    rgba(198, 174, 140, 0) 100%
+    180deg,
+    rgba(248, 247, 244, 0) 0%,
+    rgba(248, 247, 244, 0.08) 15%,
+    rgba(248, 247, 244, 0.22) 35%,
+    rgba(248, 247, 244, 0.55) 65%,
+    #f8f7f4 100%
   );
 }
 
@@ -278,23 +286,6 @@
   opacity: 0;
 }
 
-.hero__role {
-  @include label(0.6875rem);
-  color: var(--gold);
-  letter-spacing: 0.38em;
-  margin-bottom: clamp(0.85rem, 1.8vh, 1.3rem);
-}
-
-.hero__attorney {
-  // Doğal büyük-küçük harf. Türkçe İ sorununu tamamen atlar ve
-  // kapanış jeneriği olarak bağırmaktan daha ağırbaşlı durur.
-  @include display(clamp(1.75rem, 4.1vw, 3.6rem), 300, 1.12);
-  color: var(--stage-ink);
-  letter-spacing: 0.02em;
-  // Ad tek satırda kalsın; üç satıra bölünmesi kapanışın ağırlığını kırıyor.
-  white-space: nowrap;
-}
-
 // Signature move: kenar çizgisi burada doğar.
 .hero__spine {
   display: block;
@@ -344,115 +335,20 @@
   }
 }
 
-@include below($bp-768) {
-  // Telefonda kaydırma derinliği kısalıyor.
-  //
-  // Masaüstünde 350vh, yani 250vh sticky yol var. Telefonda bu kadar kaydırma
-  // yorucu. 250vh (150vh yol) üç anlatı fazına yetiyor ama belirgin biçimde
-  // daha kısa. Riser, nav tetikleyicisi ve bölüm geçişleri göreli tanımlı
-  // olduğu için kendiliğinden uyum sağlıyor.
-  .hero-scroll-container {
-    height: 250vh;
-  }
-
-  // Dikey kadrajda yazı neredeyse tüm genişliği kaplıyor, dolayısıyla köşeye
-  // çapalanmış radial yetmiyor: doğru biçim alttan yükselen düz bir geçiş.
-  // Videonun kendi masa tabelasındaki yazı da böylece metnin altında kalıyor.
-  // Dikey kadrajda yazı neredeyse tüm genişliği kaplıyor, dolayısıyla korumayı
-  // linear yapıyor. En dip yine geri çekiliyor: orası yükseltinin alanı.
-  // Görselin kendi isimliği ("| Avukat | Mustafa Emirhan Bozkurt") tam olarak
-  // kapanış metninin bandına düşüyor ve isim ekranda iki kez görünüyordu.
-  // Scrim bu yüzden 16-40% aralığında neredeyse opak: orada isimlik koyu bir
-  // dokuya iniyor. En dip yine geri çekiliyor, orası yükseltinin alanı.
-  .hero__scrim {
-    // 18-42% aralığındaki alfa hesapla seçildi. İsimliğin altını ~200, çevre
-    // ahşabı ~55 luma; aradaki farkın algılanmaz olması (10 seviyenin altı)
-    // için alfa 0.96 gerekiyor. 0.90'da fark 13 seviye kalıyordu ve yazı hâlâ
-    // okunuyordu.
-    background: linear-gradient(
-      to top,
-      rgba(7, 7, 8, 0.58) 0%,
-      rgba(7, 7, 8, 0.96) 18%,
-      rgba(7, 7, 8, 0.96) 42%,
-      rgba(7, 7, 8, 0.6) 54%,
-      rgba(7, 7, 8, 0.2) 66%,
-      rgba(7, 7, 8, 0) 78%
-    );
-
-    color:red;
-  }
-
-  // İsimlik bastırma bandı (0-42%) ile yükseltinin metin-koruma bandı
-  // (eskiden 88-232px) aynı yere düşüyor: yükselti oradan hızla incelirken
-  // altından neredeyse opak siyah scrim çıkıyordu, yani kağıttan siyaha
-  // dar bir bantta sert bir uçurum oluşuyordu. Uç noktalar (0px: tam opak
-  // kağıt, 232px: metin arkası ince) aynı kaldı, ama aradaki düşüş tek bir
-  // dar segmentte değil eğri boyunca daha eşit dağıtıldı. Kuyruk da uzatıldı:
-  // eskiden 46vh'de tamamen bitiyordu ama scrim kendi sönümünü 78%'e kadar
-  // sürdürüyordu, yani yükselti çekildikten sonra hâlâ koyu bir scrim çıplak
-  // kalıyordu. Şimdi ikisi aynı banda doğru birlikte sönüyor.
-  .hero__riser {
-    height: 64vh;
-    background: linear-gradient(
-      to top,
-      var(--paper) 0,
-      rgba(249, 247, 244, 0.97) 60px,
-      rgba(247, 244, 239, 0.82) 110px,
-      rgba(244, 239, 230, 0.58) 160px,
-      rgba(239, 231, 216, 0.34) 210px,
-      rgba(233, 221, 201, 0.18) 232px,
-      rgba(222, 206, 181, 0.09) 45%,
-      rgba(210, 190, 158, 0.04) 72%,
-      rgba(198, 174, 140, 0) 100%
-    );
-  }
-
-  .hero__frame {
-    // Dikey kadrajda da yükseltinin rampasına yer bırakılıyor.
-    padding-bottom: clamp(7rem, 22vh, 12rem);
-  }
-
-  .hero__opening,
-  .hero__closing {
-    max-width: 100%;
-  }
-
-  // Görselin kendi isimliği ("Avukat Mustafa Emirhan Bozkurt") zaten sahnede
-  // yazılı; bu blok mobilde aynı adı ikinci kez basıyordu.
-  .hero__attorney-block {
-    display: none;
-  }
-
-  .hero__firm {
-    letter-spacing: 0.03em;
-  }
-
-  .hero__tagline {
-    letter-spacing: 0.26em;
-  }
-
-  .hero__role {
-    letter-spacing: 0.32em;
-  }
-}
-
-@include below($bp-700) {
-  // Dar ekranda ad tek satıra sığmıyor; sarmasına izin veriyoruz.
-  .hero__attorney {
-    white-space: normal;
-  }
-}
-
-@include below($bp-600) {
-  .hero__spine {
-    height: 2.25rem;
-    margin: 1.25rem 0 1rem;
-  }
-}
+// Not: 768px/700px/600px altı kırılmaları artık gerekmiyor. `.hero__scrim`,
+// `.hero__riser`, `.hero__frame`, `.hero__spine` yalnızca
+// masaüstü dalında (@else, isMobile() false) DOM'a giriyor; o dal zaten
+// yalnızca >768px'te render ediliyor, yani bu sınıflar hiçbir zaman dar
+// ekranda var olmuyor. Mobilin kendi stilleri yukarıda ayrı (.hero-mobile-stage,
+// .hero-identity).
 
 // ------------------------------------------------------ hareket azaltma
-// Scrub tamamen kapalı. Video hiç yüklenmez, poster kalır ve
-// her iki metin bloğu da okunur halde, yan yana değil alt alta gösterilir.
+// Masaüstünde: scrub tamamen kapalı, canvas ScrollTrigger'a hiç bağlanmıyor;
+// bileşen bitiş karesini (dolu salon) tek seferlik çizip bırakıyor (bkz.
+// setupCanvasScene(1)), her iki metin bloğu da okunur halde, yan yana değil
+// alt alta gösterilir. Mobilde: Swiper hiç kurulmaz (yalnızca ilk slayt, bkz.
+// .hero__swiper yukarıdaki fallback), kimlik bloğu reveal beklemeden
+// doğrudan görünür.
 
 :host(.is-still) {
   .hero-scroll-container {
@@ -463,24 +359,6 @@
     position: relative;
     height: 100vh;
     height: 100dvh;
-  }
-
-  .hero__video {
-    display: none;
-  }
-
-  .hero__poster {
-    opacity: 1;
-  }
-
-  // Hareketsiz halde sahne tek bir durağan kare. Görsel ölçeklenmiyor,
-  // parlama hiç görünmüyor.
-  .hero__image {
-    transform: none !important;
-  }
-
-  .hero__sheen {
-    display: none;
   }
 
   .hero__frame {
@@ -494,8 +372,9 @@
     opacity: 1;
   }
 
-  .hero__attorney-block {
+  [data-identity-fade] {
     opacity: 1;
+    transform: none;
   }
 
   .hero__cta {

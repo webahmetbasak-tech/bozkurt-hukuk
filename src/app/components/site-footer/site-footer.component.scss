@@ -12,7 +12,7 @@
   border-top: 1px solid var(--rule);
   padding-block: clamp(4rem, 12vh, 8rem) clamp(2.5rem, 6vh, 4rem);
   overflow: hidden;
-  @include plate('/assets/img/plate-desk.jpg', 0.11, center 70%);
+  @include plate('/assets/img/plate-desk -footer.avif', 0.11, center 70%);
 }
 
 .foot__inner {

@@ -8,16 +8,23 @@
 .about {
   @include section(var(--paper-sunk));
   @include edge-from(var(--paper));
-  @include plate('/assets/img/plate-hall.jpg', 0.14, center 60%);
+  @include plate('/assets/img/a.avif', 0.14, center 60%);
 }
 
 // Silinerek gelen zemin. Tema ailesi değişmiyor, yalnızca bir ton açılıyor.
+//
+// `plate` mixin'inin ::before dokusuyla aynı z-index'teydi (--z-plate: 0);
+// bu gerçek bir DOM elemanı olduğu için kaynak sırasında sözde elemandan
+// sonra boyanıyor ve doku tam açıldığında (clip-path 0'a ulaşınca) opak
+// --paper-raised rengiyle plate-hall.jpeg'i kalıcı olarak örtüyordu.
+// Negatif z-index onu dokunun ALTINA alıyor; wipe animasyonu aynen çalışmaya
+// devam ediyor, yalnızca doku artık üstte kalıcı olarak görünür.
 .about__ground {
   position: absolute;
   inset: 0;
   background: var(--paper-raised);
   pointer-events: none;
-  z-index: var(--z-plate);
+  z-index: -1;
 }
 
 .about__inner {

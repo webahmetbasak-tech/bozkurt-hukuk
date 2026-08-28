@@ -6,6 +6,7 @@ import {
   NgZone,
   OnDestroy,
   inject,
+  signal,
 } from '@angular/core';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -44,9 +45,10 @@ export class SiteNavComponent implements AfterViewInit, OnDestroy {
   protected readonly sections: readonly SpineSection[] = [
     { folio: '01', id: 'cozumler', label: 'Hukuki Çözümler' },
     { folio: '02', id: 'hakkimizda', label: 'Hakkımızda' },
-    { folio: '03', id: 'makaleler', label: 'Makaleler' },
-    { folio: '04', id: 'yorumlar', label: 'Yorumlar' },
-    { folio: '05', id: 'danismanlik', label: 'Danışmanlık' },
+    { folio: '03', id: 'galeri', label: 'Galeri' },
+    { folio: '04', id: 'makaleler', label: 'Makaleler' },
+    { folio: '05', id: 'yorumlar', label: 'Yorumlar' },
+    { folio: '06', id: 'danismanlik', label: 'Danışmanlık' },
   ];
 
   ngAfterViewInit(): void {
@@ -131,8 +133,36 @@ export class SiteNavComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * Mobil menü açık mı.
+   *
+   * Ayrık, tıklama tetikli bir UI geçişi — 60fps'lik bir döngü yok, bu yüzden
+   * `runOutsideAngular` gerekmiyor. Açılış/kapanış hareketi CSS geçişiyle
+   * çalışıyor (bkz. site-nav.component.scss), burada yalnızca durum tutuluyor.
+   */
+  protected readonly isMenuOpen = signal(false);
+
+  protected toggleMenu(): void {
+    const next = !this.isMenuOpen();
+    this.isMenuOpen.set(next);
+    this.setMenuLock(next);
+  }
+
+  private setMenuLock(locked: boolean): void {
+    document.body.classList.toggle('is-menu-locked', locked);
+    if (locked) {
+      this.scroll.pause();
+    } else {
+      this.scroll.resume();
+    }
+  }
+
   protected goTo(event: Event, id: string): void {
     event.preventDefault();
+    if (this.isMenuOpen()) {
+      this.isMenuOpen.set(false);
+      this.setMenuLock(false);
+    }
     const target = document.getElementById(id);
     if (target) {
       this.scroll.scrollTo(target);
@@ -141,6 +171,10 @@ export class SiteNavComponent implements AfterViewInit, OnDestroy {
 
   protected goTop(event: Event): void {
     event.preventDefault();
+    if (this.isMenuOpen()) {
+      this.isMenuOpen.set(false);
+      this.setMenuLock(false);
+    }
     this.scroll.scrollTo(document.body, 0);
   }
 

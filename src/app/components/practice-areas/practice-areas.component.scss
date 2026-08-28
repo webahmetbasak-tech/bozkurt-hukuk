@@ -14,7 +14,7 @@
   // basamak oydu. Bant aynı zamanda doku plakasını tepeden maskeliyor,
   // böylece plaka da kenarda birden başlamıyor.
   @include edge-from(var(--paper), clamp(4rem, 9vh, 8rem));
-  @include plate('/assets/img/plate-bench.jpg', 0.13, center 30%);
+  @include plate('/assets/img/f.avif', 0.13, center 30%);
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;

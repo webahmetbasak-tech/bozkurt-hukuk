@@ -52,7 +52,7 @@ export class ArticlesComponent implements AfterViewInit, OnDestroy {
       title: 'İş sözleşmesinin feshinde ihbar ve kıdem',
       excerpt:
         'Feshin geçerli sayılması için aranan koşullar, ihbar sürelerinin hesabı ve kıdem tazminatına hak kazanma halleri.',
-      image: 'assets/img/article-1.jpg',
+      image: 'assets/img/article-1.avif',
     },
     {
       folio: '02',
@@ -60,7 +60,7 @@ export class ArticlesComponent implements AfterViewInit, OnDestroy {
       title: 'Boşanma davasında velayetin belirlenmesi',
       excerpt:
         'Velayet kararında mahkemenin gözettiği ölçütler, çocuğun üstün yararı ilkesi ve kişisel ilişki kurulması.',
-      image: 'assets/img/article-2.jpg',
+      image: 'assets/img/article-2.avif',
     },
     {
       folio: '03',
@@ -68,7 +68,7 @@ export class ArticlesComponent implements AfterViewInit, OnDestroy {
       title: 'Tapu iptali ve tescil davasında ispat',
       excerpt:
         'Muris muvazaası, hile ve ehliyetsizlik iddialarında delil düzeni ile dava açma sürelerine ilişkin esaslar.',
-      image: 'assets/img/article-3.jpg',
+      image: 'assets/img/article-3.avif',
     },
   ];
 

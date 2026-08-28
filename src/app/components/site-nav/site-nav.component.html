@@ -1,4 +1,4 @@
-<header class="nav">
+<header class="nav" [class.is-menu-open]="isMenuOpen()">
   <a class="nav__mark" href="#top" (click)="goTop($event)">
     <span class="nav__mark-name">BOZKURT</span>
     <span class="nav__mark-sub">Hukuk Bürosu</span>
@@ -11,6 +11,39 @@
       </a>
     }
   </nav>
+
+  <!--
+    4 noktalı toggle, klasik hamburger çizgileri değil — tabella-phenomenon
+    referansındaki gibi. Panel tam ekran perde değil, bar'ın içinde aşağı
+    açılan bir kart (bkz. .nav__menu, site-nav.component.scss).
+  -->
+  <button
+    class="nav__toggle"
+    type="button"
+    [attr.aria-expanded]="isMenuOpen()"
+    aria-controls="mobile-menu"
+    (click)="toggleMenu()"
+  >
+    <span class="nav__toggle-dot" aria-hidden="true"></span>
+    <span class="nav__toggle-dot" aria-hidden="true"></span>
+    <span class="nav__toggle-dot" aria-hidden="true"></span>
+    <span class="nav__toggle-dot" aria-hidden="true"></span>
+    <span class="visually-hidden">Menü</span>
+  </button>
+
+  <!--
+    Her zaman DOM'da; yalnızca .is-open class'ıyla açılıp kapanıyor. Böylece
+    kapanış geçişi (opacity+translateY, CSS transition) JS zamanlaması
+    gerektirmeden çalışıyor.
+  -->
+  <div class="nav__menu" id="mobile-menu" [class.is-open]="isMenuOpen()" role="dialog" aria-modal="true">
+    @for (section of sections; track section.id) {
+      <a class="nav__menu-link" [href]="'#' + section.id" (click)="goTo($event, section.id)">
+        <span class="nav__menu-folio" aria-hidden="true">{{ section.folio }}</span>
+        {{ section.label }}
+      </a>
+    }
+  </div>
 </header>
 
 <!--

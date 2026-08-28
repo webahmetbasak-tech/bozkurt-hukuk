@@ -80,7 +80,7 @@
   }
 
   &-sub {
-    @include label(0.5625rem);
+    @include label(0.6625rem);
     letter-spacing: 0.2em;
     text-transform: none;
     font-weight: 400;
@@ -108,6 +108,82 @@
 :host(.is-revealed) .nav__links {
   opacity: 1;
   pointer-events: auto;
+}
+
+// ---------------------------------------------------------------- toggle
+
+.nav__toggle {
+  display: none;
+  position: relative;
+  z-index: 1;
+  width: 2.75rem;
+  height: 2.75rem;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 0.3rem;
+  padding: 0.9rem;
+  place-items: center;
+  border: 1px solid var(--rule);
+  background: var(--paper-raised);
+  pointer-events: auto;
+  color: var(--ink);
+  @include focus-ring;
+
+  &-dot {
+    width: 0.28rem;
+    height: 0.28rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+// ------------------------------------------------------------- dropdown
+
+// Tam ekran perde değil: bar'ın kendisi aşağı doğru açılan bir kart.
+// border-radius burada bilinçli tek istisna — referans desenin yapısal
+// gereği, projenin genel "kart yok, radius yok" disiplinine rağmen.
+.nav__menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  display: none;
+  flex-direction: column;
+  padding: 0.5rem var(--content-x) 1.5rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0 0 12px 12px;
+  opacity: 0;
+  transform: translateY(-16px);
+  transition: opacity 420ms $ease-out-expo, transform 420ms $ease-out-expo;
+  pointer-events: none;
+
+  &.is-open {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+.nav__menu-link {
+  @include display(clamp(1.25rem, 5vw, 1.75rem), 300, 1.3);
+  color: var(--ink);
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  @include focus-ring;
+
+  &:first-child {
+    border-top: none;
+  }
+}
+
+.nav__menu-folio {
+  @include folio;
 }
 
 .nav__link {
@@ -221,29 +297,26 @@
   }
 }
 
-@include below($bp-900) {
-  // Beş etiket tek satıra sığmıyor. Sıralamada en az gezinilen ikisi düşüyor;
-  // ikisi de kenar çizgisinden ve bölüm başlıklarından erişilebilir durumda.
-  .nav__link:nth-child(3),
-  .nav__link:nth-child(4) {
-    display: none;
-  }
-}
-
 @include below($bp-700) {
   .nav {
     height: 60px;
+   background: black;
   }
 
-  // Kalan üç etiket de sığmıyor; yalnızca dönüşüm bağlantısı kalır.
-  .nav__link:not(:last-child) {
+  // Yedi etiket tek satıra sığmıyor. Kademeli gizleme yerine tek bir geçiş:
+  // düz link satırı kalkar, yerini gerçek bir menü (toggle + dropdown) alır.
+  .nav__links {
     display: none;
+  }
+
+  .nav__toggle {
+    display: grid;
   }
 }
 
 @include below($bp-600) {
   .nav__mark-sub {
-    display: none;
+  
   }
 }
 

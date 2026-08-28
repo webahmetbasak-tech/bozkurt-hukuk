@@ -15,7 +15,12 @@ html {
   // Lenis kendi yumuşatmasını yapar; native smooth scroll ile çakışmamalı.
   scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
-  background: var(--paper);
+  // Hero, sayfanın ilk boyanan şeyi ve koyu bir sahne (--stage). SPA'da
+  // Angular JS'i indirip hero'yu kurana kadar html/body'nin KENDİ arka planı
+  // görünür kalıyor: --paper (açık krem) olsaydı, sayfa açılışında açık →
+  // koyu (hero sahnesi) → parlak (poster) diye sert bir "şimşek" sıçraması
+  // oluyordu. Koyu yapınca ilk boya zaten hero'yla aynı tonda, sıçrama kalkıyor.
+  background: var(--stage);
 }
 
 @include still {
@@ -26,7 +31,10 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  // bkz. yukarıdaki html açıklaması: açılış sıçramasını önlemek için koyu.
+  // Aşağıdaki her section kendi (çoğunlukla açık) arka planını taşıyor, bu
+  // yüzden bu yalnızca ilk boyada ve olası kenar sıçramalarında görünür.
+  background: var(--stage);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 1rem;
@@ -94,6 +102,13 @@ button {
 ::selection {
   background: var(--gold-wash);
   color: var(--ink);
+}
+
+// Mobil menü açıkken. site-nav.component.ts toggle'la ekliyor/kaldırıyor.
+// Lenis'in kendi durdurma/başlatmasının yanında savunma amaçlı: JS'siz veya
+// Lenis kurulmadan önceki bir durumda da sayfa kaymasın.
+body.is-menu-locked {
+  overflow: hidden;
 }
 
 // Ekran okuyucu için görünmez, klavye için erişilebilir.

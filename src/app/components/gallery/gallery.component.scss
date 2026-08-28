@@ -1,0 +1,175 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+// ---------------------------------------------------------------- iskelet
+//
+// `.gallery__track` (`.swiper`) sabit kalan dış kutu; içindeki
+// `.gallery__track-wrapper` (`.swiper-wrapper`) hareket eden katman.
+// Masaüstünde aynı pin+scrub deseni practice-areas.component.scss'teki gibi:
+// section'ın tamamı pinlenir (bkz. gallery.component.ts, trigger: host),
+// wrapper GSAP ile yatay kaydırılır, Swiper JS hiç kurulmuyor. Mobilde ise
+// aynı wrapper üzerinde Swiper kuruluyor, kendi iç transform'unu yönetiyor
+// (bkz. gallery.component.ts sınıf yorumu — önce elle yazılmış bir Draggable
+// denendi, gerçek cihazda bir yönde sürüklemenin kaybolması üzerine
+// Hero'da zaten kanıtlanmış Swiper'a geçildi). `.gallery__inner`'ın
+// `max-width: none` olması track'in tam genişlik akmasını sağlıyor.
+
+.gallery {
+  @include section(var(--paper));
+  @include edge-from(var(--paper-raised), clamp(4rem, 9vh, 8rem));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  padding-block: 0;
+}
+
+.gallery__inner {
+  @include section-inner;
+  width: 100%;
+  padding-block: var(--section-y);
+  max-width: none;
+}
+
+// ---------------------------------------------------------------- başlık
+
+.gallery__head {
+  margin-bottom: clamp(3rem, 4vh, 4.5rem);
+  max-width: 40rem;
+}
+
+.gallery__folio {
+  @include folio;
+  display: block;
+  margin-bottom: 0.6rem;
+}
+
+.gallery__title {
+  @include display(clamp(2rem, 5.2vw, 4.25rem), 300, 1.05);
+  color: var(--ink);
+}
+
+.gallery__lede {
+  @include display(clamp(1.4rem, 2.3vw, 2.1rem), 300, 1.2);
+  color: var(--ink);
+  margin-top: 0.85rem;
+}
+
+// -------------------------------------------------------------------- ray
+
+// Dış kutu: Swiper'ın kendi taban stili (`swiper/css`, gallery.component.ts'te
+// import edilir) zaten `position:relative;overflow:hidden` veriyor — burada
+// tekrar etmiyoruz.
+.gallery__track {
+  will-change: transform;
+}
+
+.gallery__track-wrapper {
+  display: flex;
+  align-items: center;
+  gap: clamp(2rem, 4.5vw, 3.75rem);
+  perspective: 1400px;
+}
+
+.gallery__item {
+  flex: 0 0 auto;
+  width: clamp(19rem, 27vw, 27rem);
+}
+
+.gallery__item-media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  // Fotoğraf-baskı mat kenarlığı gibi; kart gölgesi/köşe yuvarlama yok —
+  // sitenin genelindeki "luxury/editorial" dilinden sapmamak için.
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-raised);
+
+  img {
+    position: absolute;
+    // Görsel çerçeveden büyük tutulup parallax'ın xPercent ile kaydırdığı
+    // payda boşluk açığa çıkmasın diye taşırılıyor (bkz. gallery.component.ts
+    // PARALLAX_PERCENT).
+    inset: -10%;
+    width: 120%;
+    height: 120%;
+    object-fit: cover;
+  }
+}
+
+.gallery__item-caption {
+  margin-top: 1.25rem;
+}
+
+.gallery__item-folio {
+  @include label(0.5625rem);
+  display: block;
+  color: var(--ink-faint);
+  letter-spacing: 0.24em;
+  margin-bottom: 0.5rem;
+}
+
+.gallery__item-title {
+  @include display(clamp(1.3rem, 1.7vw, 1.7rem), 300, 1.16);
+  color: var(--ink);
+  margin-bottom: 0.35rem;
+}
+
+.gallery__item-scope {
+  @include body(0.8125rem);
+  max-width: 30ch;
+}
+
+// ------------------------------------------------------------ kırılmalar
+
+@include below($bp-900) {
+  .gallery__item {
+    width: clamp(16rem, 42vw, 21rem);
+  }
+}
+
+// Telefon genişliğinde (bkz. gallery.component.ts, Swiper ile sürükleme)
+// tek kart ekranı büyük ölçüde kaplasın, komşusu kenardan görünsün —
+// masaüstündeki "bazıları taşıyor" editorial hissin telefon karşılığı.
+@include below($bp-600) {
+  .gallery__item {
+    width: clamp(15rem, 80vw, 20rem);
+  }
+}
+
+// ------------------------------------------------------ hareket azaltma
+//
+// Genişlikten bağımsız TEK statik düşüş burası (masaüstü pin+scrub ve mobil
+// Swiper ikisi de burada devre dışı kalır, bkz. gallery.component.ts
+// matchMedia sorguları); bu durumda hiçbir inline transform/opacity
+// uygulanmaz.
+@include still {
+  .gallery {
+    min-height: 0;
+    overflow: visible;
+    display: block;
+  }
+
+  .gallery__track-wrapper {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.5rem, 8vh, 3.5rem);
+    perspective: none;
+    transform: none !important;
+  }
+
+  .gallery__item {
+    width: 100%;
+  }
+
+  [data-gallery-head],
+  [data-gallery-item],
+  [data-gallery-media] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -13,14 +13,16 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
 
     <!--
-      Sinematik hero'nun ilk karesi LCP adayı.
-      Masaüstünde video poster'ı, mobilde ise sahnenin kendisi olan AVIF.
-      Tarayıcı media niteliği sayesinde yalnızca birini indirir.
+      Hero'nun ilk karesi LCP adayı.
+      Masaüstünde Canvas image sequence'in 1. karesi (boş salon), mobilde
+      Swiper'ın ilk slaytı olan AVIF. Tarayıcı media niteliği sayesinde
+      yalnızca birini indirir.
     -->
     <link
       rel="preload"
       as="image"
-      href="assets/video/court_desktop_poster.jpg"
+      href="assets/img/frames/1.avif"
+      type="image/avif"
       media="(min-width: 769px)"
       fetchpriority="high"
     />

@@ -1,0 +1,62 @@
+<section class="gallery" id="galeri">
+  <div class="gallery__inner">
+    <header class="gallery__head" data-gallery-head>
+      <!-- Folyo kenarda durur, başlık yanında. Aralarında hiçbir tire yok. -->
+      <span class="gallery__folio" aria-hidden="true">03</span>
+      <!--
+        Firmanın kendi ağzından bir iddia değil; avukatlık mesleği üzerine
+        herkese mal olmuş, atıfsız bir özdeyiş. Eskiden kolajın yanındaki boş
+        alanı dolduran ayrı bir kolondu; yatay galeri tam genişlik olduğu için
+        artık başlığın altında kısa bir kicker satırı.
+      -->
+      <p class="gallery__lede">Avukat, hakkın sesidir.</p>
+    </header>
+
+    <!--
+      Kart görselleri gerçek büro fotoğrafları (bkz. gallery.component.ts,
+      assets/img/gallery/). Alt yazılar artık "Hukuki Çözümler" section'ındaki
+      alan başlıklarını (Ceza Hukuku, Ticaret Hukuku vb.) TEKRARLAMIYOR — o
+      bilgi zaten orada var. Burada bunun yerine Türk hukuku/adalet üzerine
+      kısa, atıfsız sözler var; firmanın kendi ağzından bir iddia değil.
+
+      `swiper`/`swiper-wrapper`/`swiper-slide` sınıfları hem masaüstü hem
+      mobilde DOM'da hazır duruyor (bkz. gallery.component.ts): masaüstünde
+      GSAP pin+scrub `.gallery__track-wrapper`'ı kendi taşıyor, Swiper JS hiç
+      kurulmuyor; mobilde Swiper bu aynı yapı üzerinde kuruluyor. Tek yapı,
+      iki farklı tetikleyici.
+    -->
+    @let captions = [
+      { title: 'Adalet gecikirse, adaletsizliğe dönüşür.', scope: 'Hukuki süreçlerde zamanında ve kararlı takip esastır.' },
+      { title: 'Kanun önünde herkes eşittir.', scope: 'Hak arama özgürlüğü, hukuk devletinin güvencesidir.' },
+      { title: 'Yazılı söz, unutulan hafızadan güçlüdür.', scope: 'Sözleşmeler, ileride doğabilecek uyuşmazlıkları önler.' },
+      { title: 'Susmak da bir haktır.', scope: 'Adil yargılanma, sanığın temel güvencelerinden biridir.' },
+      { title: 'Emek, mülkiyetin en somut karşılığıdır.', scope: 'Gayrimenkul uyuşmazlıkları doğru belge ve sabırla çözülür.' },
+      { title: 'Borç ödenene kadar sorumluluk sürer.', scope: 'Alacak takibi, hakkın zamanında teslimidir.' },
+    ];
+    <div class="gallery__track swiper" #track>
+      <div class="gallery__track-wrapper swiper-wrapper" #wrapper>
+        @for (tile of tiles; track tile.area.folio; let i = $index) {
+          <article class="gallery__item swiper-slide" data-gallery-item>
+            <div class="gallery__item-media">
+              <img
+                data-gallery-media
+                [src]="tile.image"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+                width="960"
+                height="1200"
+              />
+            </div>
+            <div class="gallery__item-caption">
+              <span class="gallery__item-folio">{{ tile.area.folio }} / 06</span>
+              <h3 class="gallery__item-title">{{ captions[i].title }}</h3>
+              <p class="gallery__item-scope">{{ captions[i].scope }}</p>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </div>
+</section>

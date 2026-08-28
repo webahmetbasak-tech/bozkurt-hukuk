@@ -74,6 +74,23 @@ export class ScrollService implements OnDestroy {
     });
   }
 
+  /**
+   * Lenis'in sürdüğü scroll'u durdurur/devam ettirir.
+   *
+   * Bilerek `start()`'tan (ilk kurulum) farklı adlar: Lenis'in kendi
+   * `stop()`/`start()`'ı ile bu servisin başlatma-`start()`'ı karışmasın.
+   * Menü açıkken düz `overflow:hidden` tek başına yetmiyor, çünkü Lenis
+   * kendi döngüsüyle scroll'u sürüyor; `body`'deki `overflow:hidden`
+   * yalnızca JS'siz durum için savunma amaçlı.
+   */
+  pause(): void {
+    this.lenis?.stop();
+  }
+
+  resume(): void {
+    this.lenis?.start();
+  }
+
   /** Verilen elemana yumuşak biçimde götürür. Lenis yoksa native davranışa düşer. */
   scrollTo(target: string | HTMLElement, offset = 0): void {
     if (this.lenis) {

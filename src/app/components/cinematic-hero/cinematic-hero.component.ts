@@ -238,6 +238,16 @@ export class CinematicHeroComponent implements AfterViewInit, OnDestroy {
         tap: (swiper) => swiper.slideNext(),
       },
     });
+
+    // BUG: Swiper'ın fade+crossFade opacity hesabı her slaytın `progress`
+    // değerine bakıyor (bkz. swiper/modules/effect-fade.mjs). `ngAfterViewInit`
+    // içinde kurulduğu anda layout henüz tam oturmamışsa bu değer tüm
+    // slaytlarda hesaplanmadan kalıyor ve `?? 0` varsayılanı yüzünden HEPSİ
+    // aynı anda opacity:1 oluyor — ilk otomatik geçişte de hepsi birden 0'a
+    // düşüp hero tamamen boş kalıyor (gerçek cihazda doğrulandı, tarayıcıdan
+    // bağımsız). Bir sonraki frame'de `update()` zorlamak ilerlemeyi doğru
+    // yeniden hesaplatıyor.
+    requestAnimationFrame(() => this.swiper?.update());
   }
 
   /**

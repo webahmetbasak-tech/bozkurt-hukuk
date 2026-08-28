@@ -95,12 +95,12 @@ export class CinematicHeroComponent implements AfterViewInit, OnDestroy {
    * AVIF'e, `jpg` ise gerçekten var olan `.jpeg` yedeğine işaret ediyor.
    */
   protected readonly mobileSlides: readonly { avif: string | null; jpg: string }[] = [
-    { avif: 'assets/img/hero-mobile.avif', jpg: 'assets/img/hero-mobile.jpeg' },
-    { avif: 'assets/img/hero-mobile-1.avif', jpg: 'assets/img/hero-mobile-1.jpeg' },
-    { avif: 'assets/img/hero-mobile-4.avif', jpg: 'assets/img/hero-mobile-4.jpeg' },
-    { avif: 'assets/img/hero-mobile-5.avif', jpg: 'assets/img/hero-mobile-5.jpeg' },
-    { avif: 'assets/img/hero-mobile-2.avif', jpg: 'assets/img/hero-mobile-2.jpeg' },
-    { avif: 'assets/img/hero-mobile-3.avif', jpg: 'assets/img/hero-mobile-3.jpeg' },
+    { avif: 'assets/img/hero-mobile.avif', jpg: 'assets/img/hero-mobile.avif' },
+    { avif: 'assets/img/hero-mobile-1.avif', jpg: 'assets/img/hero-mobile-1.avif' },
+    { avif: 'assets/img/hero-mobile-4.avif', jpg: 'assets/img/hero-mobile-4.avif' },
+    { avif: 'assets/img/hero-mobile-5.avif', jpg: 'assets/img/hero-mobile-5.avif' },
+    { avif: 'assets/img/hero-mobile-2.avif', jpg: 'assets/img/hero-mobile-2.avif' },
+    { avif: 'assets/img/hero-mobile-3.avif', jpg: 'assets/img/hero-mobile-3.avif' },
   ];
 
   /**
